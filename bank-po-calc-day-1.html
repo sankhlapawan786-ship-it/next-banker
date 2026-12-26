@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 1: Bank PO Calculation Speed Booster (60 Qs | 25 Mins)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --navy-900: #1e3a8a;
+      --navy-800: #1e40af;
+      --navy-700: #1d4ed8;
+      --navy-100: #dbeafe;
+      --navy-50: #eff6ff;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+
+      --green-600: #16a34a;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+      --green-50: #f0fdf4;
+
+      --red-600: #dc2626;
+      --red-500: #ef4444;
+      --red-100: #fee2e2;
+      --red-50: #fef2f2;
+
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.15s ease;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--navy-700);
+      outline-offset: 2px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       SHARED HEADER & LAYOUT
+       ========================================================================== */
+    .exam-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 0.75rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .timer-pill.danger {
+      background: var(--red-600);
+      border-color: var(--red-500);
+      animation: pulse-danger 1s infinite;
+    }
+
+    @keyframes pulse-danger {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      font-size: 1.1rem;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-submit-top {
+      background: var(--green-600);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-submit-top:hover {
+      background: #15803d;
+    }
+
+    /* ==========================================================================
+       START SCREEN
+       ========================================================================== */
+    .screen-container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    .start-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid var(--slate-200);
+    }
+
+    .start-hero {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: var(--white);
+      padding: 2.25rem 2rem;
+    }
+
+    .start-hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .start-hero h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .start-hero p {
+      color: var(--navy-100);
+      font-size: 0.98rem;
+      max-width: 640px;
+    }
+
+    .start-body {
+      padding: 2rem;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .overview-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.15rem;
+    }
+
+    .overview-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 0.25rem;
+    }
+
+    .overview-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .overview-sub {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      margin-top: 0.2rem;
+    }
+
+    .section-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .breakdown-chip {
+      flex: 1 1 200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    .breakdown-chip span.count {
+      background: var(--navy-900);
+      color: var(--white);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .settings-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .settings-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 0.9rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--slate-900);
+    }
+
+    .toggle-info small {
+      color: var(--slate-500);
+      font-size: 0.8rem;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--slate-300);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--white);
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--navy-900);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .btn-primary-lg {
+      width: 100%;
+      background: var(--navy-900);
+      color: var(--white);
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 0.95rem 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary-lg:hover {
+      background: var(--navy-800);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       LIVE TEST INTERFACE (SPLIT LAYOUT)
+       ========================================================================== */
+    .test-layout {
+      max-width: 1280px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .practice-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .practice-topbar {
+      padding: 0.9rem 1.25rem;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .q-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .section-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .section-badge.addition { background: var(--navy-100); color: var(--navy-900); }
+    .section-badge.subtraction { background: #ede9fe; color: #5b21b6; }
+    .section-badge.multiplication { background: #ffedd5; color: #9a3412; }
+
+    .q-counter {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--slate-800);
+    }
+
+    .q-stopwatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .mini-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .stat-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .stat-dot.correct { color: var(--green-600); }
+    .stat-dot.incorrect { color: var(--red-600); }
+    .stat-dot.skipped { color: var(--amber-600); }
+
+    .practice-stage {
+      padding: 2rem 1.5rem 1.5rem;
+      text-align: center;
+    }
+
+    .in-test-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-700);
+    }
+
+    .mode-pill.active {
+      background: var(--navy-50);
+      border-color: var(--navy-700);
+      color: var(--navy-900);
+    }
+
+    .expression-box {
+      font-family: var(--font-mono);
+      font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: 0.02em;
+      margin: 0.5rem 0 1.5rem;
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    .input-wrapper {
+      max-width: 340px;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+
+    .answer-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 0.85rem 1rem;
+      border: 2.5px solid var(--slate-300);
+      border-radius: var(--radius-lg);
+      background: var(--slate-50);
+      color: var(--slate-900);
+      transition: all 0.15s ease;
+    }
+
+    .answer-input:focus {
+      background: var(--white);
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+      outline: none;
+    }
+
+    .answer-input.flash-correct {
+      border-color: var(--green-600);
+      background: var(--green-50);
+      color: var(--green-600);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+    }
+
+    .answer-input.flash-incorrect {
+      border-color: var(--red-600);
+      background: var(--red-50);
+      color: var(--red-600);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback-slot {
+      min-height: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .feedback-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      animation: pop-in 0.18s ease;
+    }
+
+    .feedback-badge.correct {
+      background: var(--green-100);
+      color: var(--green-600);
+    }
+
+    .feedback-badge.incorrect {
+      background: var(--red-100);
+      color: var(--red-600);
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-skip {
+      background: var(--amber-100);
+      color: var(--amber-600);
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-skip:hover {
+      background: #fde68a;
+    }
+
+    .btn-check {
+      background: var(--navy-900);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.4rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-check:hover {
+      background: var(--navy-800);
+    }
+
+    /* Compact Responsive On-Screen Numpad */
+    .numpad-container {
+      max-width: 340px;
+      margin: 0 auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .num-key {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      color: var(--slate-900);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 0.75rem 0;
+      border-radius: var(--radius-md);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .num-key:hover {
+      background: var(--slate-200);
+    }
+
+    .num-key:active {
+      transform: scale(0.96);
+    }
+
+    .num-key.key-clear {
+      background: var(--red-50);
+      color: var(--red-600);
+      border-color: var(--red-100);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    .num-key.key-back {
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-size: 1.1rem;
+    }
+
+    .num-key.key-enter {
+      grid-column: span 3;
+      background: var(--navy-900);
+      color: var(--white);
+      border-color: var(--navy-900);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      padding: 0.7rem 0;
+    }
+
+    /* ==========================================================================
+       RIGHT PANEL: 60-QUESTION PALETTE
+       ========================================================================== */
+    .palette-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .palette-header {
+      padding: 0.9rem 1.1rem;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .palette-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .palette-toggle-btn {
+      display: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy-700);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      background: var(--navy-50);
+    }
+
+    .palette-body {
+      padding: 1rem;
+    }
+
+    .palette-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      color: var(--slate-600);
+      margin-bottom: 0.9rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch-correct { background: var(--green-500); }
+    .swatch-incorrect { background: var(--red-500); }
+    .swatch-skipped { background: var(--amber-500); }
+    .swatch-unattempted { background: var(--slate-200); border: 1px solid var(--slate-300); }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.4rem;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .p-btn {
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-300);
+    }
+
+    .p-btn:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    .p-btn.status-correct {
+      background: var(--green-500);
+      color: var(--white);
+      border-color: var(--green-600);
+      cursor: default;
+    }
+
+    .p-btn.status-incorrect {
+      background: var(--red-500);
+      color: var(--white);
+      border-color: var(--red-600);
+      cursor: default;
+    }
+
+    .p-btn.status-skipped {
+      background: var(--amber-500);
+      color: var(--white);
+      border-color: var(--amber-600);
+    }
+
+    .p-btn.is-current {
+      box-shadow: 0 0 0 2.5px var(--white), 0 0 0 4.5px var(--navy-700);
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       POST-TEST ANALYTICS DASHBOARD
+       ========================================================================== */
+    .analytics-container {
+      max-width: 1120px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .analytics-header {
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      color: var(--white);
+      padding: 1.75rem 2rem;
+      border-radius: var(--radius-xl);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .analytics-header h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .analytics-header p {
+      color: var(--navy-100);
+      font-size: 0.9rem;
+    }
+
+    .analytics-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-white {
+      background: var(--white);
+      color: var(--navy-900);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-white:hover {
+      background: var(--slate-100);
+    }
+
+    .btn-amber {
+      background: var(--amber-500);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-amber:hover {
+      background: var(--amber-600);
+    }
+
+    .btn-amber:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      margin-top: 0.25rem;
+    }
+
+    .panel-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .panel-card-header {
+      padding: 1rem 1.25rem;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .panel-card-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--slate-50);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+    }
+
+    tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    .progress-track {
+      width: 120px;
+      height: 8px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--navy-700);
+    }
+
+    .progress-fill.good { background: var(--green-500); }
+    .progress-fill.mid { background: var(--amber-500); }
+    .progress-fill.weak { background: var(--red-500); }
+
+    .weak-tag {
+      display: inline-block;
+      margin-left: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--red-100);
+      color: var(--red-600);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .filter-tab.active {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .status-pill.correct { background: var(--green-100); color: var(--green-600); }
+    .status-pill.incorrect { background: var(--red-100); color: var(--red-600); }
+    .status-pill.skipped { background: var(--amber-100); color: var(--amber-600); }
+    .status-pill.unattempted { background: var(--slate-200); color: var(--slate-600); }
+
+    /* ==========================================================================
+       MODAL (SUBMIT CONFIRMATION)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      max-width: 420px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-card h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-card p {
+      font-size: 0.92rem;
+      color: var(--slate-600);
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .modal-stat {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.4rem;
+    }
+
+    .modal-stat strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+    }
+
+    .modal-stat span {
+      font-size: 0.72rem;
+      color: var(--slate-500);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+    }
+
+    .btn-secondary {
+      background: var(--slate-200);
+      color: var(--slate-800);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-secondary:hover {
+      background: var(--slate-300);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .test-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .palette-toggle-btn {
+        display: inline-block;
+      }
+
+      .palette-body.collapsed {
+        display: none;
+      }
+
+      .palette-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .exam-header {
+        padding: 0.65rem 0.9rem;
+      }
+
+      .brand-title {
+        font-size: 0.92rem;
+      }
+
+      .start-hero {
+        padding: 1.5rem 1.25rem;
+      }
+
+      .start-body {
+        padding: 1.25rem;
+      }
+
+      .practice-stage {
+        padding: 1.25rem 1rem;
+      }
+
+      .palette-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+
+      .analytics-header {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY EXAM HEADER
+       ======================================================================== -->
+  <header class="exam-header">
+    <div class="header-brand">
+      <span class="brand-badge">IBPS / SBI PO</span>
+      <div class="brand-title">Day 1: Bank PO Calculation Speed Booster</div>
+    </div>
+    <div class="header-controls" id="liveHeaderControls">
+      <div class="timer-pill tabular-nums hidden" id="timerDisplay" aria-live="polite">
+        <span>&#9201;</span>
+        <span id="timerText">25:00</span>
+      </div>
+      <button class="btn-icon hidden" id="soundToggleHeader" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+        &#128266;
+      </button>
+      <button class="btn-submit-top hidden" id="submitTestBtn">Submit Test</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       1. START SCREEN
+       ======================================================================== -->
+  <main id="startScreen" class="screen-container">
+    <section class="start-card">
+      <div class="start-hero">
+        <span class="start-hero-tag">20-Day Mental Maths Mastery &bull; Day 1</span>
+        <h1>Day 1: Bank PO Calculation Speed Booster</h1>
+        <p>Build rock-solid foundation speed for IBPS PO &amp; SBI PO Prelims + Mains. Type your answer directly — instant Auto-Check &amp; Auto-Next keeps your momentum unstoppable.</p>
+      </div>
+
+      <div class="start-body">
+        <div class="overview-grid">
+          <div class="overview-box">
+            <div class="overview-label">Total Questions</div>
+            <div class="overview-value tabular-nums">60 Questions</div>
+            <div class="overview-sub">Freshly randomized every run</div>
+          </div>
+          <div class="overview-box">
+            <div class="overview-label">Time Limit</div>
+            <div class="overview-value tabular-nums">25:00 Mins</div>
+            <div class="overview-sub">Target: &lt; 25 sec / question</div>
+          </div>
+          <div class="overview-box">
+            <div class="overview-label">Input Mode</div>
+            <div class="overview-value">Auto-Check</div>
+            <div class="overview-sub">Instant feedback &amp; Auto-Next</div>
+          </div>
+        </div>
+
+        <div class="section-breakdown">
+          <div class="breakdown-chip">
+            <span>Q 1–20: Addition</span>
+            <span class="count">20 Qs</span>
+          </div>
+          <div class="breakdown-chip">
+            <span>Q 21–40: Subtraction</span>
+            <span class="count">20 Qs</span>
+          </div>
+          <div class="breakdown-chip">
+            <span>Q 41–60: Multiplication</span>
+            <span class="count">20 Qs</span>
+          </div>
+        </div>
+
+        <div class="settings-box">
+          <div class="settings-title">Test Preferences</div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Auto-Check on Digit Length (Auto-Next)</strong>
+              <small>Automatically checks as soon as you type the expected number of digits. Press Enter anytime to check manually.</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optAutoCheck" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Shuffle Questions</strong>
+              <small>OFF keeps sequential order (1–20 Add, 21–40 Sub, 41–60 Mul). ON mixes all 60 questions.</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optShuffle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Sound Effects</strong>
+              <small>Soft chime for correct answers and gentle buzz for incorrect answers.</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optSound" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn-primary-lg" id="startTestBtn">
+          Start Day 1 Test &rarr;
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       2. LIVE TEST INTERFACE
+       ======================================================================== -->
+  <main id="testScreen" class="test-layout hidden">
+    <!-- Left / Main Practice Panel -->
+    <section class="practice-card" aria-label="Question Practice Panel">
+      <div class="practice-topbar">
+        <div class="q-meta-left">
+          <span class="section-badge addition" id="sectionBadge">Addition</span>
+          <span class="q-counter tabular-nums" id="qCounter">Q 1 / 60</span>
+          <span class="q-stopwatch tabular-nums" id="qStopwatch">&#9201; 0.0s</span>
+        </div>
+        <div class="mini-stats tabular-nums">
+          <span class="stat-dot correct" title="Correct">&#10004; <span id="statCorrect">0</span></span>
+          <span class="stat-dot incorrect" title="Incorrect">&#10008; <span id="statIncorrect">0</span></span>
+          <span class="stat-dot skipped" title="Skipped">&#9873; <span id="statSkipped">0</span></span>
+        </div>
+      </div>
+
+      <div class="practice-stage">
+        <div class="in-test-mode-row">
+          <button type="button" class="mode-pill active" id="inTestAutoToggle" title="Toggle Auto-Check on Digit Length">
+            <span id="inTestAutoDot">&#9679;</span>
+            <span id="inTestAutoLabel">Auto-Next: ON</span>
+          </button>
+        </div>
+
+        <div class="expression-box tabular-nums" id="expressionDisplay">47 + 68</div>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="answerInput"
+            class="answer-input tabular-nums"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Type answer..."
+            aria-label="Type your numeric answer"
+          />
+        </div>
+
+        <div class="feedback-slot" id="feedbackSlot" aria-live="assertive"></div>
+
+        <div class="action-row">
+          <button type="button" class="btn-skip" id="skipBtn">Skip Question &rarr;</button>
+          <button type="button" class="btn-check" id="manualCheckBtn">Check (Enter)</button>
+        </div>
+
+        <!-- Compact Responsive On-Screen Numpad -->
+        <div class="numpad-container" aria-label="On-screen numeric keypad">
+          <div class="numpad-grid">
+            <button type="button" class="num-key" data-num="7">7</button>
+            <button type="button" class="num-key" data-num="8">8</button>
+            <button type="button" class="num-key" data-num="9">9</button>
+            <button type="button" class="num-key" data-num="4">4</button>
+            <button type="button" class="num-key" data-num="5">5</button>
+            <button type="button" class="num-key" data-num="6">6</button>
+            <button type="button" class="num-key" data-num="1">1</button>
+            <button type="button" class="num-key" data-num="2">2</button>
+            <button type="button" class="num-key" data-num="3">3</button>
+            <button type="button" class="num-key key-clear" data-action="clear">CLR</button>
+            <button type="button" class="num-key" data-num="0">0</button>
+            <button type="button" class="num-key key-back" data-action="back">&#9003;</button>
+            <button type="button" class="num-key key-enter" data-action="enter">Check / Enter &#8629;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: 60-Question Palette -->
+    <aside class="palette-card" aria-label="Question Palette">
+      <div class="palette-header">
+        <h3 id="paletteTitle">Question Palette (60)</h3>
+        <button type="button" class="palette-toggle-btn" id="paletteToggleBtn">Hide</button>
+      </div>
+      <div class="palette-body" id="paletteBody">
+        <div class="palette-legend">
+          <div class="legend-item"><span class="legend-swatch swatch-correct"></span> Correct</div>
+          <div class="legend-item"><span class="legend-swatch swatch-incorrect"></span> Incorrect</div>
+          <div class="legend-item"><span class="legend-swatch swatch-skipped"></span> Skipped</div>
+          <div class="legend-item"><span class="legend-swatch swatch-unattempted"></span> Unattempted</div>
+        </div>
+        <div class="palette-grid" id="paletteGrid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========================================================================
+       3. POST-TEST ANALYTICS DASHBOARD
+       ======================================================================== -->
+  <main id="analyticsScreen" class="analytics-container hidden">
+    <section class="analytics-header">
+      <div>
+        <h2 id="analyticsTitle">Day 1 Performance Report</h2>
+        <p id="analyticsSubtitle">Detailed speed &amp; accuracy breakdown for your Bank PO calculation drill.</p>
+      </div>
+      <div class="analytics-actions">
+        <button type="button" class="btn-amber" id="reattemptMistakesBtn">Re-attempt Mistakes Only</button>
+        <button type="button" class="btn-white" id="startFreshBtn">Start Fresh Day 1 Test</button>
+      </div>
+    </section>
+
+    <!-- Summary KPI Cards -->
+    <section class="kpi-grid tabular-nums" id="kpiGrid"></section>
+
+    <!-- Section-wise Performance Table -->
+    <section class="panel-card">
+      <div class="panel-card-header">
+        <h3>Section-wise Performance</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Total</th>
+              <th>Correct</th>
+              <th>Wrong</th>
+              <th>Skipped</th>
+              <th>Accuracy %</th>
+              <th>Avg Time / Q</th>
+            </tr>
+          </thead>
+          <tbody id="sectionTableBody" class="tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detailed Review Table -->
+    <section class="panel-card">
+      <div class="panel-card-header">
+        <h3>Detailed Question Review</h3>
+        <div class="filter-tabs" id="reviewFilterTabs">
+          <button type="button" class="filter-tab active" data-filter="all">All</button>
+          <button type="button" class="filter-tab" data-filter="incorrect">Incorrect</button>
+          <button type="button" class="filter-tab" data-filter="slowest">Slowest (&gt;15s)</button>
+          <button type="button" class="filter-tab" data-filter="skipped">Skipped</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Q#</th>
+              <th>Section</th>
+              <th>Expression</th>
+              <th>Your Answer</th>
+              <th>Correct Answer</th>
+              <th>Status</th>
+              <th>Time Taken</th>
+            </tr>
+          </thead>
+          <tbody id="reviewTableBody" class="tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       SUBMIT CONFIRMATION MODAL
+       ======================================================================== -->
+  <div id="submitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Submit Test Now?</h3>
+      <p>Are you sure you want to finish the test and view your performance analytics?</p>
+      <div class="modal-summary tabular-nums">
+        <div class="modal-stat">
+          <strong id="mAttempted">0</strong>
+          <span>Attempted</span>
+        </div>
+        <div class="modal-stat">
+          <strong id="mSkipped">0</strong>
+          <span>Skipped</span>
+        </div>
+        <div class="modal-stat">
+          <strong id="mRemaining">0</strong>
+          <span>Unattempted</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelSubmitBtn">Resume Test</button>
+        <button type="button" class="btn-submit-top" id="confirmSubmitBtn">Yes, Submit Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         STATE
+         ---------------------------------------------------------------------- */
+      const state = {
+        questions: [],
+        currentIndex: 0,
+        autoCheck: true,
+        shuffle: false,
+        soundEnabled: true,
+        isDrillMode: false,
+
+        totalDurationSec: 25 * 60, // 25:00
+        remainingSec: 25 * 60,
+        testStartTime: 0,
+        testElapsedSec: 0,
+
+        questionStartTime: 0,
+        isLocked: false,
+
+        countdownInterval: null,
+        stopwatchInterval: null,
+        advanceTimeout: null,
+
+        activeReviewFilter: "all"
+      };
+
+      /* ----------------------------------------------------------------------
+         DOM REFERENCES
+         ---------------------------------------------------------------------- */
+      const els = {
+        startScreen: document.getElementById("startScreen"),
+        testScreen: document.getElementById("testScreen"),
+        analyticsScreen: document.getElementById("analyticsScreen"),
+
+        timerDisplay: document.getElementById("timerDisplay"),
+        timerText: document.getElementById("timerText"),
+        soundToggleHeader: document.getElementById("soundToggleHeader"),
+        submitTestBtn: document.getElementById("submitTestBtn"),
+
+        optAutoCheck: document.getElementById("optAutoCheck"),
+        optShuffle: document.getElementById("optShuffle"),
+        optSound: document.getElementById("optSound"),
+        startTestBtn: document.getElementById("startTestBtn"),
+
+        sectionBadge: document.getElementById("sectionBadge"),
+        qCounter: document.getElementById("qCounter"),
+        qStopwatch: document.getElementById("qStopwatch"),
+        statCorrect: document.getElementById("statCorrect"),
+        statIncorrect: document.getElementById("statIncorrect"),
+        statSkipped: document.getElementById("statSkipped"),
+
+        inTestAutoToggle: document.getElementById("inTestAutoToggle"),
+        inTestAutoLabel: document.getElementById("inTestAutoLabel"),
+        expressionDisplay: document.getElementById("expressionDisplay"),
+        answerInput: document.getElementById("answerInput"),
+        feedbackSlot: document.getElementById("feedbackSlot"),
+        skipBtn: document.getElementById("skipBtn"),
+        manualCheckBtn: document.getElementById("manualCheckBtn"),
+
+        paletteTitle: document.getElementById("paletteTitle"),
+        paletteToggleBtn: document.getElementById("paletteToggleBtn"),
+        paletteBody: document.getElementById("paletteBody"),
+        paletteGrid: document.getElementById("paletteGrid"),
+
+        analyticsTitle: document.getElementById("analyticsTitle"),
+        analyticsSubtitle: document.getElementById("analyticsSubtitle"),
+        reattemptMistakesBtn: document.getElementById("reattemptMistakesBtn"),
+        startFreshBtn: document.getElementById("startFreshBtn"),
+        kpiGrid: document.getElementById("kpiGrid"),
+        sectionTableBody: document.getElementById("sectionTableBody"),
+        reviewFilterTabs: document.getElementById("reviewFilterTabs"),
+        reviewTableBody: document.getElementById("reviewTableBody"),
+
+        submitModal: document.getElementById("submitModal"),
+        mAttempted: document.getElementById("mAttempted"),
+        mSkipped: document.getElementById("mSkipped"),
+        mRemaining: document.getElementById("mRemaining"),
+        cancelSubmitBtn: document.getElementById("cancelSubmitBtn"),
+        confirmSubmitBtn: document.getElementById("confirmSubmitBtn")
+      };
+
+      /* ----------------------------------------------------------------------
+         WEB AUDIO API (SYNTHESIZED SOUND EFFECTS)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playSound(type) {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          if (type === "correct") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(990, now + 0.09);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          } else {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(135, now + 0.16);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          }
+        } catch (err) {
+          // Silently ignore audio errors on restricted devices
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         UTILITY HELPERS
+         ---------------------------------------------------------------------- */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function formatMMSS(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         QUESTION GENERATOR (60 PROGRESSIVE FOUNDATION QUESTIONS)
+         ---------------------------------------------------------------------- */
+      function generateDay1Questions(shouldShuffle) {
+        const questions = [];
+
+        // --- 1 to 20: Addition (Foundation) ---
+        for (let i = 0; i < 20; i++) {
+          let expr = "";
+          let ans = 0;
+
+          if (i < 7) {
+            // 2-digit + 2-digit (e.g., 47 + 68)
+            const a = randInt(24, 98);
+            const b = randInt(23, 97);
+            expr = `${a} + ${b}`;
+            ans = a + b;
+          } else if (i < 14) {
+            // 3-digit + 2-digit (e.g., 148 + 76)
+            const a = randInt(115, 489);
+            const b = randInt(28, 96);
+            expr = `${a} + ${b}`;
+            ans = a + b;
+          } else {
+            // 3-term 2-digit sums (e.g., 27 + 46 + 38)
+            const a = randInt(18, 79);
+            const b = randInt(19, 84);
+            const c = randInt(17, 76);
+            expr = `${a} + ${b} + ${c}`;
+            ans = a + b + c;
+          }
+
+          questions.push({
+            id: 0,
+            section: "Addition",
+            expression: expr,
+            answer: ans,
+            userAnswer: null,
+            status: "unattempted", // unattempted | correct | incorrect | skipped
+            timeTaken: 0
+          });
+        }
+
+        // --- 21 to 40: Subtraction (Foundation, always positive integers) ---
+        for (let i = 0; i < 20; i++) {
+          let expr = "";
+          let ans = 0;
+
+          if (i < 7) {
+            // 2-digit - 2-digit with borrowing (e.g., 93 - 48)
+            let a = randInt(41, 96);
+            let b = randInt(16, a - 12);
+            // Encourage borrowing when possible
+            if (a % 10 >= b % 10) {
+              const aTens = Math.floor(a / 10);
+              const aUnits = randInt(0, 6);
+              const bUnits = randInt(aUnits + 1, 9);
+              const bTens = randInt(1, Math.max(1, aTens - 1));
+              a = aTens * 10 + aUnits;
+              b = bTens * 10 + bUnits;
+              if (a <= b) {
+                a = b + randInt(13, 37);
+              }
+            }
+            expr = `${a} - ${b}`;
+            ans = a - b;
+          } else if (i < 14) {
+            // 3-digit - 2-digit (e.g., 154 - 79)
+            const a = randInt(112, 345);
+            const b = randInt(34, 98);
+            expr = `${a} - ${b}`;
+            ans = a - b;
+          } else {
+            // 3-digit - 3-digit (e.g., 423 - 187)
+            const a = randInt(265, 894);
+            const b = randInt(118, a - 45);
+            expr = `${a} - ${b}`;
+            ans = a - b;
+          }
+
+          questions.push({
+            id: 0,
+            section: "Subtraction",
+            expression: expr,
+            answer: ans,
+            userAnswer: null,
+            status: "unattempted",
+            timeTaken: 0
+          });
+        }
+
+        // --- 41 to 60: Multiplication (Foundation) ---
+        const speedMultipliers = [11, 12, 15, 25];
+        for (let i = 0; i < 20; i++) {
+          let expr = "";
+          let ans = 0;
+
+          if (i < 6) {
+            // Tables 12–25 x single digit (e.g., 19 x 7, 23 x 8)
+            const a = randInt(12, 25);
+            const b = randInt(3, 9);
+            expr = `${a} × ${b}`;
+            ans = a * b;
+          } else if (i < 11) {
+            // 2-digit x 1-digit (e.g., 64 x 6)
+            const a = randInt(26, 94);
+            const b = randInt(3, 9);
+            expr = `${a} × ${b}`;
+            ans = a * b;
+          } else if (i < 16) {
+            // Speed-trick multiplications: 2-digit x 11, 12, 15, 25
+            const m = speedMultipliers[randInt(0, speedMultipliers.length - 1)];
+            const a = m === 25 ? randInt(12, 48) : randInt(14, 78);
+            expr = `${a} × ${m}`;
+            ans = a * m;
+          } else {
+            // Basic 2-digit x 2-digit (e.g., 16 x 14, 24 x 13)
+            const a = randInt(13, 32);
+            const b = randInt(12, 24);
+            expr = `${a} × ${b}`;
+            ans = a * b;
+          }
+
+          questions.push({
+            id: 0,
+            section: "Multiplication",
+            expression: expr,
+            answer: ans,
+            userAnswer: null,
+            status: "unattempted",
+            timeTaken: 0
+          });
+        }
+
+        if (shouldShuffle) {
+          shuffleArray(questions);
+        }
+
+        questions.forEach((q, idx) => {
+          q.id = idx + 1;
+        });
+
+        return questions;
+      }
+
+      /* ----------------------------------------------------------------------
+         START & NAVIGATION LOGIC
+         ---------------------------------------------------------------------- */
+      function startSession(questionsList, isDrill) {
+        clearTimers();
+
+        state.questions = questionsList;
+        state.currentIndex = 0;
+        state.isDrillMode = isDrill;
+        state.isLocked = false;
+
+        // 25 mins for full 60-Q test; proportional (25s/Q, min 60s) for mistakes drill
+        state.totalDurationSec = isDrill ? Math.max(60, questionsList.length * 25) : 25 * 60;
+        state.remainingSec = state.totalDurationSec;
+        state.testStartTime = Date.now();
+        state.testElapsedSec = 0;
+
+        // Switch UI screens
+        els.startScreen.classList.add("hidden");
+        els.analyticsScreen.classList.add("hidden");
+        els.testScreen.classList.remove("hidden");
+
+        els.timerDisplay.classList.remove("hidden", "danger");
+        els.soundToggleHeader.classList.remove("hidden");
+        els.submitTestBtn.classList.remove("hidden");
+
+        updateSoundIcon();
+        updateInTestAutoPill();
+        els.paletteTitle.textContent = `Question Palette (${state.questions.length})`;
+
+        buildPalette();
+        loadQuestion(0);
+        startCountdown();
+      }
+
+      function clearTimers() {
+        if (state.countdownInterval) clearInterval(state.countdownInterval);
+        if (state.stopwatchInterval) clearInterval(state.stopwatchInterval);
+        if (state.advanceTimeout) clearTimeout(state.advanceTimeout);
+        state.countdownInterval = null;
+        state.stopwatchInterval = null;
+        state.advanceTimeout = null;
+      }
+
+      function startCountdown() {
+        els.timerText.textContent = formatMMSS(state.remainingSec);
+        state.countdownInterval = setInterval(() => {
+          state.remainingSec--;
+          els.timerText.textContent = formatMMSS(state.remainingSec);
+
+          if (state.remainingSec <= 120) {
+            els.timerDisplay.classList.add("danger");
+          }
+
+          if (state.remainingSec <= 0) {
+            finishTest();
+          }
+        }, 1000);
+      }
+
+      function startQuestionStopwatch(q) {
+        if (state.stopwatchInterval) clearInterval(state.stopwatchInterval);
+        state.questionStartTime = performance.now();
+        const priorTime = q.timeTaken || 0;
+
+        els.qStopwatch.textContent = `\u23F1 ${priorTime.toFixed(1)}s`;
+        state.stopwatchInterval = setInterval(() => {
+          const elapsed = priorTime + (performance.now() - state.questionStartTime) / 1000;
+          els.qStopwatch.textContent = `\u23F1 ${elapsed.toFixed(1)}s`;
+        }, 100);
+      }
+
+      function recordCurrentQuestionElapsed() {
+        const q = state.questions[state.currentIndex];
+        if (!q || !state.questionStartTime) return;
+        const delta = (performance.now() - state.questionStartTime) / 1000;
+        q.timeTaken = Number(((q.timeTaken || 0) + Math.max(0.1, delta)).toFixed(1));
+        state.questionStartTime = 0;
+      }
+
+      function loadQuestion(index) {
+        state.currentIndex = index;
+        state.isLocked = false;
+
+        const q = state.questions[index];
+
+        // Update section badge
+        els.sectionBadge.textContent = q.section;
+        els.sectionBadge.className = `section-badge ${q.section.toLowerCase()}`;
+
+        // Update counter & expression
+        els.qCounter.textContent = `Q ${index + 1} / ${state.questions.length}`;
+        els.expressionDisplay.textContent = q.expression;
+
+        // Reset input & feedback
+        els.answerInput.value = "";
+        els.answerInput.disabled = false;
+        els.answerInput.classList.remove("flash-correct", "flash-incorrect");
+        els.feedbackSlot.innerHTML = "";
+
+        updateMiniStats();
+        updatePaletteHighlight();
+        startQuestionStopwatch(q);
+
+        // Auto-focus input for immediate keyboard typing
+        setTimeout(() => {
+          if (!state.isLocked) {
+            els.answerInput.focus();
+          }
+        }, 10);
+      }
+
+      function findNextQuestionIndex(fromIndex) {
+        const len = state.questions.length;
+
+        // 1. Look forward for unattempted
+        for (let i = fromIndex + 1; i < len; i++) {
+          if (state.questions[i].status === "unattempted") return i;
+        }
+        // 2. Wrap around for unattempted
+        for (let i = 0; i < fromIndex; i++) {
+          if (state.questions[i].status === "unattempted") return i;
+        }
+        // 3. Look forward for skipped
+        for (let i = fromIndex + 1; i < len; i++) {
+          if (state.questions[i].status === "skipped") return i;
+        }
+        // 4. Wrap around for skipped
+        for (let i = 0; i < fromIndex; i++) {
+          if (state.questions[i].status === "skipped") return i;
+        }
+        // 5. All questions attempted
+        return -1;
+      }
+
+      /* ----------------------------------------------------------------------
+         INSTANT AUTO-CHECK & AUTO-NEXT LOGIC
+         ---------------------------------------------------------------------- */
+      function evaluateAnswer(typedStr) {
+        if (state.isLocked) return;
+        const cleaned = typedStr.trim();
+        if (!cleaned) return;
+
+        const q = state.questions[state.currentIndex];
+        const userVal = parseInt(cleaned, 10);
+        const isCorrect = userVal === q.answer;
+
+        state.isLocked = true;
+        if (state.stopwatchInterval) clearInterval(state.stopwatchInterval);
+        recordCurrentQuestionElapsed();
+
+        q.userAnswer = userVal;
+        q.status = isCorrect ? "correct" : "incorrect";
+
+        els.answerInput.disabled = true;
+
+        if (isCorrect) {
+          els.answerInput.classList.add("flash-correct");
+          els.feedbackSlot.innerHTML = `<span class="feedback-badge correct">&#10004; Correct!</span>`;
+          playSound("correct");
+        } else {
+          els.answerInput.classList.add("flash-incorrect");
+          els.feedbackSlot.innerHTML = `<span class="feedback-badge incorrect">&#10008; Incorrect! Correct Ans: ${q.answer}</span>`;
+          playSound("incorrect");
+        }
+
+        updateMiniStats();
+        updatePaletteButton(state.currentIndex);
+
+        const delay = isCorrect ? 350 : 750;
+        state.advanceTimeout = setTimeout(() => {
+          const nextIdx = findNextQuestionIndex(state.currentIndex);
+          if (nextIdx === -1) {
+            finishTest();
+          } else {
+            loadQuestion(nextIdx);
+          }
+        }, delay);
+      }
+
+      function handleInputChange() {
+        if (state.isLocked) return;
+
+        // Strip any non-numeric characters
+        const digitsOnly = els.answerInput.value.replace(/[^0-9]/g, "");
+        if (els.answerInput.value !== digitsOnly) {
+          els.answerInput.value = digitsOnly;
+        }
+
+        if (!state.autoCheck || digitsOnly.length === 0) return;
+
+        const q = state.questions[state.currentIndex];
+        const expectedStr = String(q.answer);
+
+        if (digitsOnly === expectedStr) {
+          evaluateAnswer(digitsOnly);
+        } else if (digitsOnly.length >= expectedStr.length) {
+          evaluateAnswer(digitsOnly);
+        }
+      }
+
+      function handleSkip() {
+        if (state.isLocked) return;
+        if (state.stopwatchInterval) clearInterval(state.stopwatchInterval);
+        recordCurrentQuestionElapsed();
+
+        const q = state.questions[state.currentIndex];
+        if (q.status === "unattempted") {
+          q.status = "skipped";
+        }
+
+        updateMiniStats();
+        updatePaletteButton(state.currentIndex);
+
+        const nextIdx = findNextQuestionIndex(state.currentIndex);
+        if (nextIdx === -1) {
+          finishTest();
+        } else {
+          loadQuestion(nextIdx);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         PALETTE & LIVE STATS UI
+         ---------------------------------------------------------------------- */
+      function buildPalette() {
+        els.paletteGrid.innerHTML = "";
+        state.questions.forEach((q, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "p-btn";
+          btn.textContent = idx + 1;
+          btn.dataset.index = idx;
+          btn.setAttribute("aria-label", `Question ${idx + 1}`);
+          btn.addEventListener("click", () => {
+            if (state.isLocked) return;
+            const target = state.questions[idx];
+            if (target.status === "unattempted" || target.status === "skipped") {
+              if (idx !== state.currentIndex) {
+                if (state.stopwatchInterval) clearInterval(state.stopwatchInterval);
+                recordCurrentQuestionElapsed();
+                loadQuestion(idx);
+              }
+            }
+          });
+          els.paletteGrid.appendChild(btn);
+        });
+      }
+
+      function updatePaletteButton(idx) {
+        const btn = els.paletteGrid.children[idx];
+        if (!btn) return;
+        const q = state.questions[idx];
+        btn.className = "p-btn";
+        if (q.status !== "unattempted") {
+          btn.classList.add(`status-${q.status}`);
+        }
+        if (q.status === "correct" || q.status === "incorrect") {
+          btn.disabled = true;
+        }
+        if (idx === state.currentIndex) {
+          btn.classList.add("is-current");
+        }
+      }
+
+      function updatePaletteHighlight() {
+        Array.from(els.paletteGrid.children).forEach((btn, idx) => {
+          btn.classList.toggle("is-current", idx === state.currentIndex);
+        });
+      }
+
+      function updateMiniStats() {
+        let c = 0, w = 0, s = 0;
+        for (const q of state.questions) {
+          if (q.status === "correct") c++;
+          else if (q.status === "incorrect") w++;
+          else if (q.status === "skipped") s++;
+        }
+        els.statCorrect.textContent = c;
+        els.statIncorrect.textContent = w;
+        els.statSkipped.textContent = s;
+      }
+
+      function updateSoundIcon() {
+        els.soundToggleHeader.innerHTML = state.soundEnabled ? "&#128266;" : "&#128263;";
+      }
+
+      function updateInTestAutoPill() {
+        els.inTestAutoToggle.classList.toggle("active", state.autoCheck);
+        els.inTestAutoLabel.textContent = state.autoCheck ? "Auto-Next: ON" : "Auto-Next: OFF (Manual Enter)";
+      }
+
+      /* ----------------------------------------------------------------------
+         POST-TEST ANALYTICS DASHBOARD
+         ---------------------------------------------------------------------- */
+      function finishTest() {
+        clearTimers();
+        els.submitModal.classList.add("hidden");
+
+        state.testElapsedSec = Math.min(
+          state.totalDurationSec,
+          Math.max(1, Math.round((Date.now() - state.testStartTime) / 1000))
+        );
+
+        els.testScreen.classList.add("hidden");
+        els.timerDisplay.classList.add("hidden");
+        els.soundToggleHeader.classList.add("hidden");
+        els.submitTestBtn.classList.add("hidden");
+        els.analyticsScreen.classList.remove("hidden");
+
+        renderAnalytics();
+      }
+
+      function renderAnalytics() {
+        const qs = state.questions;
+        const total = qs.length;
+        const correct = qs.filter(q => q.status === "correct").length;
+        const incorrect = qs.filter(q => q.status === "incorrect").length;
+        const skipped = qs.filter(q => q.status === "skipped" || q.status === "unattempted").length;
+        const attempted = correct + incorrect;
+        const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+
+        const totalTimeOnAttempted = qs
+          .filter(q => q.status === "correct" || q.status === "incorrect")
+          .reduce((acc, q) => acc + (q.timeTaken || 0), 0);
+        const avgSpeed = attempted > 0 ? (totalTimeOnAttempted / attempted).toFixed(1) : "0.0";
+
+        els.analyticsTitle.textContent = state.isDrillMode
+          ? "Mistakes Drill Performance Report"
+          : "Day 1 Performance Report";
+
+        // Enable/disable Re-attempt Mistakes button
+        const mistakesCount = qs.filter(q => q.status !== "correct").length;
+        els.reattemptMistakesBtn.disabled = mistakesCount === 0;
+        els.reattemptMistakesBtn.textContent = mistakesCount > 0
+          ? `Re-attempt Mistakes Only (${mistakesCount})`
+          : "All Correct! (0 Mistakes)";
+
+        // Render KPI Cards
+        els.kpiGrid.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Score</div>
+            <div class="kpi-val" style="color: var(--navy-900);">${correct} / ${total}</div>
+            <div class="kpi-sub">${attempted} Attempted</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Accuracy</div>
+            <div class="kpi-val" style="color: ${Number(accuracy) >= 85 ? 'var(--green-600)' : Number(accuracy) >= 65 ? 'var(--amber-600)' : 'var(--red-600)'};">${accuracy}%</div>
+            <div class="kpi-sub">Correct / Attempted</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Time</div>
+            <div class="kpi-val">${formatMMSS(state.testElapsedSec)}</div>
+            <div class="kpi-sub">of ${formatMMSS(state.totalDurationSec)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg Speed</div>
+            <div class="kpi-val">${avgSpeed}s</div>
+            <div class="kpi-sub">per attempted Q</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Breakdown</div>
+            <div class="kpi-val" style="font-size: 1.15rem; padding-top: 0.25rem;">
+              <span style="color: var(--green-600);">${correct}&#10004;</span> &nbsp;
+              <span style="color: var(--red-600);">${incorrect}&#10008;</span> &nbsp;
+              <span style="color: var(--amber-600);">${skipped}&#9873;</span>
+            </div>
+            <div class="kpi-sub">Correct / Wrong / Skipped</div>
+          </div>
+        `;
+
+        // Render Section-wise Performance
+        const sections = ["Addition", "Subtraction", "Multiplication"];
+        const sectionStats = sections
+          .map(sec => {
+            const list = qs.filter(q => q.section === sec);
+            if (list.length === 0) return null;
+            const sCorrect = list.filter(q => q.status === "correct").length;
+            const sWrong = list.filter(q => q.status === "incorrect").length;
+            const sSkipped = list.length - sCorrect - sWrong;
+            const sAttempted = sCorrect + sWrong;
+            const sAcc = sAttempted > 0 ? (sCorrect / sAttempted) * 100 : 0;
+            const sTime = list
+              .filter(q => q.status === "correct" || q.status === "incorrect")
+              .reduce((sum, q) => sum + (q.timeTaken || 0), 0);
+            const sAvg = sAttempted > 0 ? sTime / sAttempted : 0;
+            return { sec, total: list.length, sCorrect, sWrong, sSkipped, sAcc, sAvg, sAttempted };
+          })
+          .filter(Boolean);
+
+        // Identify weakest section (lowest accuracy, tie-break by highest avg time)
+        let weakestSec = null;
+        if (sectionStats.length > 1) {
+          const sorted = [...sectionStats].sort((a, b) => a.sAcc - b.sAcc || b.sAvg - a.sAvg);
+          if (sorted[0].sAcc < 100) {
+            weakestSec = sorted[0].sec;
+          }
+        }
+
+        els.sectionTableBody.innerHTML = sectionStats.map(st => {
+          const fillClass = st.sAcc >= 85 ? "good" : st.sAcc >= 65 ? "mid" : "weak";
+          const weakBadge = st.sec === weakestSec ? `<span class="weak-tag">Focus Area</span>` : "";
+          return `
+            <tr>
+              <td><strong>${st.sec}</strong>${weakBadge}</td>
+              <td>${st.total}</td>
+              <td style="color: var(--green-600); font-weight: 700;">${st.sCorrect}</td>
+              <td style="color: var(--red-600); font-weight: 700;">${st.sWrong}</td>
+              <td style="color: var(--amber-600); font-weight: 700;">${st.sSkipped}</td>
+              <td>
+                <div class="progress-track">
+                  <div class="progress-fill ${fillClass}" style="width: ${st.sAcc.toFixed(0)}%;"></div>
+                </div>
+                <strong>${st.sAcc.toFixed(1)}%</strong>
+              </td>
+              <td>${st.sAttempted > 0 ? st.sAvg.toFixed(1) + "s" : "—"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        state.activeReviewFilter = "all";
+        updateFilterTabUI();
+        renderReviewTable();
+      }
+
+      function updateFilterTabUI() {
+        Array.from(els.reviewFilterTabs.children).forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.filter === state.activeReviewFilter);
+        });
+      }
+
+      function renderReviewTable() {
+        const filter = state.activeReviewFilter;
+        const filtered = state.questions.filter(q => {
+          if (filter === "incorrect") return q.status === "incorrect";
+          if (filter === "slowest") return (q.timeTaken || 0) > 15;
+          if (filter === "skipped") return q.status === "skipped" || q.status === "unattempted";
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          els.reviewTableBody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--slate-500); padding: 1.5rem;">
+                No questions match this filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        els.reviewTableBody.innerHTML = filtered.map(q => {
+          const displayStatus = q.status === "unattempted" ? "skipped" : q.status;
+          const statusLabel = q.status === "unattempted" ? "Unattempted" : q.status.charAt(0).toUpperCase() + q.status.slice(1);
+          return `
+            <tr>
+              <td><strong>#${q.id}</strong></td>
+              <td>${q.section}</td>
+              <td style="font-family: var(--font-mono); font-weight: 700;">${q.expression}</td>
+              <td style="font-family: var(--font-mono);">${q.userAnswer !== null ? q.userAnswer : "—"}</td>
+              <td style="font-family: var(--font-mono); font-weight: 700; color: var(--navy-900);">${q.answer}</td>
+              <td><span class="status-pill ${displayStatus}">${statusLabel}</span></td>
+              <td>${q.timeTaken ? q.timeTaken.toFixed(1) + "s" : "0.0s"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      /* ----------------------------------------------------------------------
+         EVENT LISTENERS
+         ---------------------------------------------------------------------- */
+      els.startTestBtn.addEventListener("click", () => {
+        state.autoCheck = els.optAutoCheck.checked;
+        state.shuffle = els.optShuffle.checked;
+        state.soundEnabled = els.optSound.checked;
+        getAudioContext(); // Unlock audio on user gesture
+        const qs = generateDay1Questions(state.shuffle);
+        startSession(qs, false);
+      });
+
+      els.answerInput.addEventListener("input", handleInputChange);
+
+      els.answerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          evaluateAnswer(els.answerInput.value);
+        }
+      });
+
+      els.manualCheckBtn.addEventListener("click", () => {
+        evaluateAnswer(els.answerInput.value);
+      });
+
+      els.skipBtn.addEventListener("click", handleSkip);
+
+      els.inTestAutoToggle.addEventListener("click", () => {
+        state.autoCheck = !state.autoCheck;
+        updateInTestAutoPill();
+        els.answerInput.focus();
+      });
+
+      els.soundToggleHeader.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundIcon();
+      });
+
+      // On-Screen Numpad
+      document.querySelector(".numpad-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn || state.isLocked) return;
+
+        if (btn.dataset.num !== undefined) {
+          els.answerInput.value += btn.dataset.num;
+          handleInputChange();
+        } else if (btn.dataset.action === "back") {
+          els.answerInput.value = els.answerInput.value.slice(0, -1);
+        } else if (btn.dataset.action === "clear") {
+          els.answerInput.value = "";
+        } else if (btn.dataset.action === "enter") {
+          evaluateAnswer(els.answerInput.value);
+        }
+        els.answerInput.focus();
+      });
+
+      // Mobile Palette Collapse
+      els.paletteToggleBtn.addEventListener("click", () => {
+        const isCollapsed = els.paletteBody.classList.toggle("collapsed");
+        els.paletteToggleBtn.textContent = isCollapsed ? "Show" : "Hide";
+      });
+
+      // Submit Modal
+      els.submitTestBtn.addEventListener("click", () => {
+        const attempted = state.questions.filter(q => q.status === "correct" || q.status === "incorrect").length;
+        const skipped = state.questions.filter(q => q.status === "skipped").length;
+        const remaining = state.questions.filter(q => q.status === "unattempted").length;
+
+        els.mAttempted.textContent = attempted;
+        els.mSkipped.textContent = skipped;
+        els.mRemaining.textContent = remaining;
+        els.submitModal.classList.remove("hidden");
+      });
+
+      els.cancelSubmitBtn.addEventListener("click", () => {
+        els.submitModal.classList.add("hidden");
+        els.answerInput.focus();
+      });
+
+      els.confirmSubmitBtn.addEventListener("click", finishTest);
+
+      // Review Filter Tabs
+      els.reviewFilterTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        state.activeReviewFilter = btn.dataset.filter;
+        updateFilterTabUI();
+        renderReviewTable();
+      });
+
+      // Analytics Action Buttons
+      els.reattemptMistakesBtn.addEventListener("click", () => {
+        const mistakes = state.questions
+          .filter(q => q.status !== "correct")
+          .map((q, idx) => ({
+            ...q,
+            id: idx + 1,
+            userAnswer: null,
+            status: "unattempted",
+            timeTaken: 0
+          }));
+        if (mistakes.length === 0) return;
+        startSession(mistakes, true);
+      });
+
+      els.startFreshBtn.addEventListener("click", () => {
+        const qs = generateDay1Questions(state.shuffle);
+        startSession(qs, false);
+      });
+    })();
+  </script>
+</body>
+</html>
