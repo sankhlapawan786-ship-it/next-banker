@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXT BANKER - Personal Banking Exam Study Hub</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#102A43',
+                            900: '#0A192F',
+                            950: '#06101F'
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 3D Flashcard Flip Animation */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        /* Formatted Note Content Styling */
+        .note-content mark {
+            background-color: #FEF08A;
+            color: #0F172A;
+            padding: 0 5px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .dark .note-content mark {
+            background-color: #F59E0B;
+            color: #0F172A;
+        }
+        .note-content h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 0.4rem;
+            color: #0F172A;
+        }
+        .dark .note-content h3 {
+            color: #F8FAFC;
+        }
+        .note-content ul {
+            list-style-type: disc;
+            padding-left: 1.4rem;
+            margin: 0.4rem 0;
+        }
+
+        /* Hide scrollbars on horizontal filter bar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Print styles for Distraction-Free Reader */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                color: #000 !important;
+                background: #fff !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col font-sans">
+
+    <!-- ==================== HEADER / TOP NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-navy-900/95 dark:bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700/60 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchView('library')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md border border-emerald-400/30">
+                        <i class="fa-solid fa-landmark text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-wide leading-none text-white">
+                            NEXT <span class="text-gold-400">BANKER</span>
+                        </h1>
+                        <p class="text-[11px] text-emerald-300 font-medium tracking-wide hidden sm:block">Personal Banking Exam Study Hub</p>
+                    </div>
+                </div>
+
+                <!-- Center Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-1.5">
+                    <button onclick="switchView('library')" id="nav-library" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow">
+                        <i class="fa-solid fa-book-open mr-1.5"></i> Study Library
+                    </button>
+                    <button onclick="switchView('revision')" id="nav-revision" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-layer-group mr-1.5"></i> Flashcards
+                    </button>
+                    <button onclick="openTimerModal()" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all text-gold-400 hover:bg-slate-800 border border-gold-400/30">
+                        <i class="fa-solid fa-stopwatch mr-1.5"></i> <span id="header-timer-display">25:00</span>
+                    </button>
+                </nav>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <!-- Prominent Gemini AI Button -->
+                    <button onclick="openGeminiModal(null, 'create')" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-900/40 transition-all flex items-center gap-1.5">
+                        <span>✨</span> <span>Gemini AI</span>
+                    </button>
+
+                    <!-- + New Material Button -->
+                    <button onclick="openEditorModal('Note')" class="hidden sm:flex px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow transition-all items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> New Material
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" id="theme-toggle" aria-label="Toggle theme" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-gold-400 transition-colors border border-slate-700">
+                        <i class="fa-solid fa-moon text-sm" id="theme-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Sub-Nav -->
+        <div class="lg:hidden flex items-center justify-around border-t border-slate-800 bg-navy-950/90 px-2 py-2 text-xs font-semibold gap-1">
+            <button onclick="switchView('library')" id="mnav-library" class="flex-1 py-1.5 rounded-lg text-center bg-emerald-600 text-white">
+                <i class="fa-solid fa-book-open mr-1"></i> Library
+            </button>
+            <button onclick="switchView('revision')" id="mnav-revision" class="flex-1 py-1.5 rounded-lg text-center text-slate-300">
+                <i class="fa-solid fa-layer-group mr-1"></i> Flashcards
+            </button>
+            <button onclick="openTimerModal()" class="flex-1 py-1.5 rounded-lg text-center text-gold-400">
+                <i class="fa-solid fa-stopwatch mr-1"></i> <span id="mobile-timer-display">25:00</span>
+            </button>
+            <button onclick="openEditorModal('Note')" class="sm:hidden flex-1 py-1.5 rounded-lg text-center bg-emerald-500/20 text-emerald-300">
+                <i class="fa-solid fa-plus mr-1"></i> New
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== HERO & LIVE DASHBOARD STATS ==================== -->
+    <section class="bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white pt-8 pb-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex flex-wrap items-center gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">SBI PO / Clerk</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-gold-500/20 text-gold-300 border border-gold-500/30">IBPS &amp; RRB</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">RBI Grade B</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
+                        Your Smart <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-gold-400">Banking Exam Study Desk</span>
+                    </h2>
+                    <p class="mt-2 text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Organize notes, shortcuts, current affairs, and mock test links in one place—and enhance or generate study material instantly with Gemini AI.
+                    </p>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="openEditorModal('Note')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-pen-nib"></i> Create Note
+                    </button>
+                    <button onclick="openEditorModal('Link/Resource')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-link"></i> Add Link
+                    </button>
+                    <button onclick="openGeminiModal(null, 'create')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-purple-400/40 backdrop-blur-sm transition-all flex items-center justify-center gap-2">
+                        <span>✨</span> Generate with Gemini
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Stats Bar -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300 font-medium">Total Notes</p>
+                        <p id="stat-total-notes" class="text-2xl font-extrabold text-white">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300 font-medium">Saved Links</p>
+                        <p id="stat-saved-links" class="text-2xl font-extrabold text-white">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300 font-medium">Completed Topics</p>
+                        <p id="stat-completed" class="text-2xl font-extrabold text-white">0</p>
+                    </div>
+                </div>
+                <div onclick="openTimerModal()" class="cursor-pointer bg-white/10 hover:bg-white/15 transition-colors backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300 font-medium">Today's Study Time</p>
+                        <p id="stat-study-time" class="text-2xl font-extrabold text-white">0 <span class="text-xs font-normal text-slate-300">min</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VIEW 1: STUDY LIBRARY -->
+        <div id="view-library" class="space-y-6">
+            <!-- Search, Status, Bookmark & Subject Tabs -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="search-input" oninput="renderLibrary()" placeholder="Search notes, subjects, shortcuts, or tags..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                    </div>
+                    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                        <select id="status-filter" onchange="renderLibrary()" class="flex-1 sm:w-44 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="All">All Statuses</option>
+                            <option value="To Read">To Read</option>
+                            <option value="Revising">Revising</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                        <button id="bookmark-filter-btn" onclick="toggleBookmarkFilter()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:border-gold-500 transition-all flex items-center gap-2">
+                            <i class="fa-regular fa-star text-gold-500" id="bookmark-filter-icon"></i> Bookmarked
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subject Filter Tabs -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="subject-tabs"></div>
+            </div>
+
+            <!-- Study Materials Grid -->
+            <div id="materials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="empty-library" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl mb-3">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200">No study materials found</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try adjusting your filters or create a new note or AI-generated guide.</p>
+                <div class="flex justify-center gap-3 mt-4">
+                    <button onclick="openEditorModal('Note')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Create Note
+                    </button>
+                    <button onclick="openGeminiModal(null, 'create')" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold transition-colors">
+                        ✨ Generate with Gemini
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: FLASHCARDS & REVISION -->
+        <div id="view-revision" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-emerald-500"></i> Interactive 3D Flashcards
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Click or tap any card to flip between question and answer.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="fc-subject-filter" onchange="filterFlashcards()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+                        <option value="All">All Subjects</option>
+                        <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                        <option value="Reasoning">Reasoning</option>
+                        <option value="English">English</option>
+                        <option value="Banking & Current Affairs">Banking &amp; Current Affairs</option>
+                        <option value="Computer Knowledge">Computer Knowledge</option>
+                    </select>
+                    <button onclick="openFlashcardModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> New Flashcard
+                    </button>
+                    <button onclick="openGeminiModal(null, 'flashcard')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-sm font-bold shadow transition-colors flex items-center gap-1.5">
+                        <span>✨</span> AI Flashcards
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flashcard Stage -->
+            <div id="flashcard-stage" class="max-w-2xl mx-auto">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-3 px-1">
+                    <span id="fc-counter">Card 1 / 1</span>
+                    <span id="fc-current-subject" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Subject</span>
+                </div>
+
+                <!-- 3D Flip Card -->
+                <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer w-full h-72 sm:h-80 select-none">
+                    <div id="fc-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        <!-- Front -->
+                        <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-700 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gold-400 bg-gold-500/10 px-3 py-1 rounded-full border border-gold-400/20">Question</span>
+                                <i class="fa-solid fa-rotate text-slate-400 text-sm"></i>
+                            </div>
+                            <p id="fc-question-text" class="text-lg sm:text-2xl font-bold text-center leading-relaxed my-auto"></p>
+                            <p class="text-center text-xs text-slate-400">Tap or click to reveal answer</p>
+                        </div>
+
+                        <!-- Back -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-emerald-400/30 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold uppercase tracking-wider text-white bg-white/20 px-3 py-1 rounded-full">Answer</span>
+                                <i class="fa-solid fa-check-double text-emerald-200 text-sm"></i>
+                            </div>
+                            <p id="fc-answer-text" class="text-lg sm:text-xl font-semibold text-center leading-relaxed my-auto"></p>
+                            <p class="text-center text-xs text-emerald-100">Click to flip back to question</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flashcard Controls -->
+                <div class="flex items-center justify-center gap-3 mt-6">
+                    <button onclick="prevFlashcard()" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-sm shadow-sm transition-all">
+                        <i class="fa-solid fa-arrow-left mr-1.5"></i> Previous
+                    </button>
+                    <button onclick="shuffleFlashcards()" class="px-4 py-3 rounded-xl bg-gold-500/15 text-gold-600 dark:text-gold-400 border border-gold-500/30 hover:bg-gold-500/25 font-bold text-sm transition-all" title="Shuffle">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    <button onclick="deleteCurrentFlashcard()" class="px-4 py-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 font-bold text-sm transition-all" title="Delete Card">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button onclick="nextFlashcard()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all">
+                        Next <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty Flashcards -->
+            <div id="empty-flashcards" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                <i class="fa-solid fa-clone text-4xl text-slate-400 mb-3"></i>
+                <h3 class="text-lg font-bold">No flashcards in this subject yet</h3>
+                <button onclick="openFlashcardModal()" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">Create First Flashcard</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400 mt-auto">
+        <p class="font-semibold text-slate-700 dark:text-slate-300">NEXT BANKER &copy; 2026 — Personal Banking Exam Study Hub</p>
+        <p class="mt-1">Consistent Practice + Smart Revision + Gemini AI = Selection Guaranteed</p>
+    </footer>
+
+    <!-- ==================== MODAL 1: CREATE / EDIT NOTE & RESOURCE ==================== -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 id="editor-modal-title" class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-emerald-400"></i> Create Study Material
+                </h3>
+                <button onclick="closeEditorModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="material-form" onsubmit="saveMaterial(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="edit-id">
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Title *</label>
+                    <input type="text" id="mat-title" required placeholder="e.g., RBI Monetary Policy Tools or Ratio Shortcuts..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <!-- Subject, Type, Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Subject</label>
+                        <select id="mat-subject" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none">
+                            <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                            <option value="Reasoning">Reasoning</option>
+                            <option value="English">English</option>
+                            <option value="Banking & Current Affairs">Banking &amp; Current Affairs</option>
+                            <option value="Computer Knowledge">Computer Knowledge</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Material Type</label>
+                        <select id="mat-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none">
+                            <option value="Note">Note</option>
+                            <option value="Formula/Shortcut">Formula/Shortcut</option>
+                            <option value="Current Affairs">Current Affairs</option>
+                            <option value="Link/Resource">Link/Resource (YouTube/PDF)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Status</label>
+                        <select id="mat-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none">
+                            <option value="To Read">To Read</option>
+                            <option value="Revising">Revising</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- External URL -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">External URL / YouTube / PDF / Mock Test Link (Optional)</label>
+                    <input type="url" id="mat-url" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <!-- Formatting Toolbar + Inline Edit with Gemini -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Note Content *</label>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <button type="button" onclick="formatText('bold')" title="Bold" class="px-2 py-1 rounded hover:bg-white dark:hover:bg-slate-700 text-xs font-bold">B</button>
+                                <button type="button" onclick="formatText('italic')" title="Italic" class="px-2 py-1 rounded hover:bg-white dark:hover:bg-slate-700 text-xs italic font-serif">I</button>
+                                <button type="button" onclick="formatText('heading')" title="Heading" class="px-2 py-1 rounded hover:bg-white dark:hover:bg-slate-700 text-xs font-bold">H</button>
+                                <button type="button" onclick="formatText('list')" title="Bullet List" class="px-2 py-1 rounded hover:bg-white dark:hover:bg-slate-700 text-xs"><i class="fa-solid fa-list-ul"></i></button>
+                                <button type="button" onclick="formatText('highlight')" title="Highlight" class="px-2 py-1 rounded hover:bg-white dark:hover:bg-slate-700 text-xs text-amber-600 dark:text-amber-400"><i class="fa-solid fa-highlighter"></i></button>
+                            </div>
+                            <button type="button" onclick="openGeminiFromEditor()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-xs font-bold shadow flex items-center gap-1">
+                                <span>✨</span> Edit with Gemini
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="mat-content" rows="7" required placeholder="Write your study notes, formulas, or key exam points here..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"></textarea>
+                </div>
+
+                <!-- Tags -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tags (comma-separated)</label>
+                    <input type="text" id="mat-tags" placeholder="e.g., SBI PO, Prelims, High Priority" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Material
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: DISTRACTION-FREE READER ==================== -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <!-- Reader Top Bar -->
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="reader-subject" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Subject</span>
+                    <span id="reader-type" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Type</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openGeminiFromReader()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-xs font-bold shadow flex items-center gap-1">
+                        <span>✨</span> Edit with Gemini
+                    </button>
+                    <button onclick="copyReaderNote()" title="Copy Note" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                    <button onclick="window.print()" title="Print / Save PDF" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm">
+                        <i class="fa-solid fa-print"></i>
+                    </button>
+                    <button onclick="editFromReader()" title="Manual Edit" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-600 dark:text-sky-400 text-sm">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button onclick="confirmDeleteFromReader()" title="Delete" class="p-2 rounded-xl hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 text-sm">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button onclick="closeReaderModal()" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 text-base ml-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reader Body -->
+            <div id="print-area" class="p-6 sm:p-8 max-h-[68vh] overflow-y-auto space-y-5">
+                <h2 id="reader-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug"></h2>
+
+                <div id="reader-url-box" class="hidden p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 truncate">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-sky-600 dark:text-sky-400"></i>
+                        <span id="reader-url-text" class="text-xs sm:text-sm font-medium text-sky-700 dark:text-sky-300 truncate"></span>
+                    </div>
+                    <a id="reader-url-link" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Open Link</a>
+                </div>
+
+                <div id="reader-content" class="note-content text-slate-700 dark:text-slate-200 text-base leading-relaxed whitespace-pre-line"></div>
+
+                <div id="reader-tags" class="flex flex-wrap gap-2 pt-4 border-t border-slate-200 dark:border-slate-800"></div>
+            </div>
+
+            <!-- Reader Footer -->
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <span id="reader-date" class="text-xs text-slate-500"></span>
+                <button id="reader-complete-btn" onclick="toggleCompleteFromReader()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i> Mark Completed
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: DIRECT "EDIT WITH GEMINI" AI STUDIO ==================== -->
+    <div id="gemini-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-3xl shadow-2xl border border-purple-500/30 overflow-hidden my-auto">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-navy-900 via-indigo-950 to-purple-950 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">✨</span>
+                    <div>
+                        <h3 id="gemini-modal-title" class="font-extrabold text-lg leading-tight">Gemini AI Study Assistant</h3>
+                        <p id="gemini-modal-subtitle" class="text-xs text-purple-200">Edit, enhance, or generate banking exam study material instantly</p>
+                    </div>
+                </div>
+                <button onclick="closeGeminiModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Context Badge (when editing an existing note) -->
+                <div id="gemini-context-box" class="hidden p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Editing Note</span>
+                        <span id="gemini-context-subject" class="text-[11px] font-semibold text-slate-500"></span>
+                    </div>
+                    <p id="gemini-context-title" class="text-sm font-bold text-slate-800 dark:text-white truncate"></p>
+                </div>
+
+                <!-- Create Mode Selector (when opened from Top Bar) -->
+                <div id="gemini-create-options" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Generate Type</label>
+                        <select id="gemini-gen-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium">
+                            <option value="note">Full Study Note</option>
+                            <option value="flashcard">Flashcard (Q &amp; A)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Target Subject</label>
+                        <select id="gemini-gen-subject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium">
+                            <option value="Banking & Current Affairs">Banking &amp; Current Affairs</option>
+                            <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                            <option value="Reasoning">Reasoning</option>
+                            <option value="English">English</option>
+                            <option value="Computer Knowledge">Computer Knowledge</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- One-Click Quick AI Actions (for Editing) -->
+                <div id="gemini-quick-actions" class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">One-Click AI Actions</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="runGeminiAI('Improve and cleanly format this note with clear headings, bold key terms, and bullet points for banking exam revision.')" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-all">
+                            ✨ Improve &amp; Format
+                        </button>
+                        <button type="button" onclick="runGeminiAI('Summarize this note into ultra-concise, high-yield bullet points for last-minute banking exam quick revision.')" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition-all">
+                            ⚡ Summarize for Quick Revision
+                        </button>
+                        <button type="button" onclick="runGeminiAI('Add creative memory tricks, mnemonics, and exam shortcuts to help remember the concepts in this note easily.')" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition-all">
+                            🧠 Add Memory Tricks
+                        </button>
+                        <button type="button" onclick="runGeminiAI('Generate 5 realistic SBI/IBPS PO level Multiple Choice Questions (MCQs) with answers and brief explanations based on this note.')" class="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold transition-all">
+                            📝 Generate 5 Exam MCQs
+                        </button>
+                        <button type="button" onclick="runGeminiAI('Expand this note with 2-3 solved banking exam examples and common traps to avoid.')" class="px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold transition-all">
+                            📚 Expand with Examples
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Prompt Input -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Custom AI Instruction / Topic Prompt</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="gemini-custom-prompt" placeholder="e.g., Make this shorter and add a comparison table, or 'Create a note on Basel III Norms'..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        <button type="button" onclick="runGeminiAI()" id="gemini-run-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 shrink-0">
+                            <span>✨</span> Run Gemini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="gemini-loading" class="hidden py-8 text-center space-y-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <div class="w-10 h-10 mx-auto rounded-full border-4 border-purple-500/30 border-t-purple-600 animate-spin"></div>
+                    <p class="text-sm font-semibold text-purple-600 dark:text-purple-400">Gemini AI is crafting your banking study content...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="gemini-error" class="hidden p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-medium"></div>
+
+                <!-- AI Output Preview -->
+                <div id="gemini-preview-section" class="hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sparkles"></i> Gemini AI Preview
+                        </span>
+                        <button type="button" onclick="copyGeminiPreview()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy
+                        </button>
+                    </div>
+                    <textarea id="gemini-preview-text" rows="8" class="w-full px-4 py-3 rounded-2xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700/60 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+
+                    <!-- Apply Actions -->
+                    <div id="gemini-apply-edit-btns" class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="applyGeminiEdit('replace')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition-all">
+                            <i class="fa-solid fa-arrows-rotate mr-1.5"></i> Replace Note Content
+                        </button>
+                        <button type="button" onclick="applyGeminiEdit('append')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow transition-all">
+                            <i class="fa-solid fa-plus mr-1.5"></i> Append to Note
+                        </button>
+                        <button type="button" onclick="applyGeminiEdit('new')" class="px-4 py-2.5 rounded-xl bg-navy-900 dark:bg-slate-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow transition-all">
+                            <i class="fa-solid fa-file-circle-plus mr-1.5"></i> Save as New Note
+                        </button>
+                    </div>
+
+                    <div id="gemini-apply-create-btns" class="hidden flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="saveGeminiGenerated()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Save to Study Hub
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: CREATE FLASHCARD ==================== -->
+    <div id="flashcard-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-layer-group text-gold-400 mr-2"></i> Create Flashcard</h3>
+                <button onclick="closeFlashcardModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveFlashcard(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Subject</label>
+                    <select id="fc-subject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                        <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                        <option value="Reasoning">Reasoning</option>
+                        <option value="English">English</option>
+                        <option value="Banking & Current Affairs">Banking &amp; Current Affairs</option>
+                        <option value="Computer Knowledge">Computer Knowledge</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Question (Front) *</label>
+                    <textarea id="fc-q-input" rows="3" required placeholder="e.g., When was the Reserve Bank of India (RBI) nationalized?" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Answer (Back) *</label>
+                    <textarea id="fc-a-input" rows="3" required placeholder="e.g., January 1, 1949 (Established on April 1, 1935)" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeFlashcardModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Add Flashcard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: POMODORO STUDY TIMER ==================== -->
+    <div id="timer-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-center">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-stopwatch text-gold-400 mr-2"></i> Pomodoro Study Timer</h3>
+                <button onclick="closeTimerModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button onclick="setTimerMode('focus')" id="btn-mode-focus" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow transition-all">Focus (25 min)</button>
+                    <button onclick="setTimerMode('break')" id="btn-mode-break" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-all">Break (5 min)</button>
+                </div>
+
+                <div class="w-48 h-48 mx-auto rounded-full border-8 border-emerald-500/20 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 shadow-inner">
+                    <span id="timer-display" class="text-5xl font-extrabold text-navy-900 dark:text-white tracking-tight">25:00</span>
+                    <span id="timer-status-text" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1">Ready to Focus</span>
+                </div>
+
+                <div class="flex items-center justify-center gap-3">
+                    <button onclick="toggleTimer()" id="timer-start-btn" class="px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> Start
+                    </button>
+                    <button onclick="resetTimer()" class="px-5 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-sm transition-all">
+                        <i class="fa-solid fa-rotate-right"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 6: DELETE CONFIRMATION ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold">Delete this study material?</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">This action cannot be undone.</p>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">Cancel</button>
+                <button id="confirm-delete-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-navy-900 dark:bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 dark:border-emerald-500 text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-white"></i>
+        <span id="toast-msg">Saved!</span>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // -------------------- STORAGE KEYS & SAMPLE DATA --------------------
+        const STORAGE_KEYS = {
+            materials: 'next_banker_materials_en_v1',
+            flashcards: 'next_banker_flashcards_en_v1',
+            studyTime: 'next_banker_study_time_en_v1',
+            theme: 'next_banker_theme_v1'
+        };
+
+        const SUBJECTS = [
+            'All',
+            'Quantitative Aptitude',
+            'Reasoning',
+            'English',
+            'Banking & Current Affairs',
+            'Computer Knowledge'
+        ];
+
+        const SAMPLE_MATERIALS = [
+            {
+                id: 'mat-1',
+                title: 'RBI Monetary Policy Tools: Repo Rate, CRR, SLR & MSF',
+                subject: 'Banking & Current Affairs',
+                type: 'Note',
+                status: 'Completed',
+                bookmarked: true,
+                url: '',
+                tags: ['RBI', 'Mains', 'Banking Awareness'],
+                createdAt: Date.now() - 400000,
+                content: `### Monetary Policy Committee (MPC)
+The MPC has ==6 members== (3 from RBI and 3 nominated by the Government of India) and is chaired by the RBI Governor.
+
+### Key Quantitative Tools
+• **Repo Rate:** The rate at which RBI lends short-term funds to commercial banks against government securities.
+• **Reverse Repo Rate:** The rate at which commercial banks park their surplus funds with RBI.
+• **CRR (Cash Reserve Ratio):** Percentage of Net Demand and Time Liabilities (NDTL) banks must keep in ==cash with RBI== (earns no interest).
+• **SLR (Statutory Liquidity Ratio):** Percentage of NDTL banks must maintain with themselves in liquid assets (cash, gold, or approved securities).
+• **MSF (Marginal Standing Facility):** Overnight emergency borrowing window for banks.`
+            },
+            {
+                id: 'mat-2',
+                title: 'Quantitative Aptitude: Ratio, Proportion & CI/SI Shortcuts',
+                subject: 'Quantitative Aptitude',
+                type: 'Formula/Shortcut',
+                status: 'Revising',
+                bookmarked: true,
+                url: '',
+                tags: ['SBI PO', 'Prelims', 'Shortcuts'],
+                createdAt: Date.now() - 300000,
+                content: `### High-Speed Exam Shortcuts
+• **2-Year CI & SI Difference:** ==Difference = P × (R / 100)²==
+• **3-Year CI & SI Difference:** ==Difference = P × (R / 100)² × ((300 + R) / 100)==
+• **Ratio Merging Trick:** If A:B = 2:3 and B:C = 4:5, multiply across: A:B:C = (2×4) : (3×4) : (3×5) = **8 : 12 : 15**.
+• **Successive Percentage Change:** ==a + b + (a × b) / 100==
+
+*Tip: Memorize fraction-to-percentage tables from 1/2 to 1/20 to save 40% time in Data Interpretation.*`
+            },
+            {
+                id: 'mat-3',
+                title: 'Reasoning Syllogism Rules: Only a Few & Possibility Cases',
+                subject: 'Reasoning',
+                type: 'Note',
+                status: 'To Read',
+                bookmarked: false,
+                url: '',
+                tags: ['IBPS PO', 'Syllogism', 'Accuracy'],
+                createdAt: Date.now() - 200000,
+                content: `### Essential Syllogism Rules
+• **"Only a few A are B"** means BOTH ==Some A are B== AND ==Some A are NOT B==.
+• **"Only A are B"** translates directly to **All B are A** (and B cannot relate to anything else).
+• **Either-Or Conditions:** Both conclusions must be individually false, have the same subject & predicate, and form a complementary pair (*Some + No* or *Some + Some Not*).
+• **Possibility Rule:** If there is no direct negative relation between two elements, any possibility between them is **True**.`
+            },
+            {
+                id: 'mat-4',
+                title: 'The Hindu Editorial Daily Vocabulary & RC Practice',
+                subject: 'English',
+                type: 'Link/Resource',
+                status: 'To Read',
+                bookmarked: false,
+                url: 'https://www.thehindu.com/opinion/editorial/',
+                tags: ['Vocabulary', 'Editorial', 'Daily'],
+                createdAt: Date.now() - 100000,
+                content: `### Daily 30-Minute Reading Routine
+• Read 1 editorial article every morning and note ==10 new words== with synonyms and antonyms.
+• Identify the **Author's Tone** (Critical, Analytical, Laudatory, Sarcastic, or Neutral).
+• Summarize the main idea of each paragraph in 1 line to boost Reading Comprehension speed.`
+            },
+            {
+                id: 'mat-5',
+                title: 'Computer Knowledge: OSI Model Layers & Essential Shortcuts',
+                subject: 'Computer Knowledge',
+                type: 'Formula/Shortcut',
+                status: 'Completed',
+                bookmarked: false,
+                url: '',
+                tags: ['RRB PO', 'Computer', 'Quick Revision'],
+                createdAt: Date.now() - 50000,
+                content: `### 7 Layers of OSI Model
+Mnemonic (Layer 1 to 7): ==Please Do Not Throw Sausage Pizza Away==
+• 1. Physical, 2. Data Link, 3. Network, 4. Transport, 5. Session, 6. Presentation, 7. Application.
+
+### Frequently Asked Shortcuts
+• **Ctrl + Shift + Esc:** Open Task Manager directly.
+• **Alt + F4:** Close active window.
+• **F2:** Rename selected file or folder.`
+            }
+        ];
+
+        const SAMPLE_FLASHCARDS = [
+            { id: 'fc-1', subject: 'Banking & Current Affairs', q: 'Which commission recommended the establishment of the Reserve Bank of India (RBI)?', a: 'Hilton Young Commission (Royal Commission on Indian Currency and Finance). Established on April 1, 1935.' },
+            { id: 'fc-2', subject: 'Quantitative Aptitude', q: 'What are the percentage equivalents of 1/7 and 1/12?', a: '1/7 = 14.28% (14 2/7%) and 1/12 = 8.33% (8 1/3%).' },
+            { id: 'fc-3', subject: 'Banking & Current Affairs', q: 'What is the minimum and maximum transaction limit for RTGS in India?', a: 'Minimum: ₹2 Lakh | Maximum: No upper limit.' },
+            { id: 'fc-4', subject: 'Computer Knowledge', q: 'Which layer of the OSI model does a Router operate on?', a: 'Layer 3 — Network Layer.' }
+        ];
+
+        // -------------------- STATE MANAGEMENT --------------------
+        function loadFromStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function saveToStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                console.warn('localStorage save failed:', e);
+            }
+        }
+
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const savedStudyObj = loadFromStorage(STORAGE_KEYS.studyTime, { date: todayKey, minutes: 0 });
+
+        let state = {
+            materials: loadFromStorage(STORAGE_KEYS.materials, SAMPLE_MATERIALS),
+            flashcards: loadFromStorage(STORAGE_KEYS.flashcards, SAMPLE_FLASHCARDS),
+            activeSubject: 'All',
+            onlyBookmarked: false,
+            activeReaderId: null,
+            fcFiltered: [],
+            fcIndex: 0,
+            fcFlipped: false,
+            studyMinutesToday: savedStudyObj.date === todayKey ? savedStudyObj.minutes : 0,
+            // Gemini Modal State
+            geminiMode: 'edit', // 'edit' | 'create' | 'flashcard'
+            geminiTargetNoteId: null,
+            geminiFromEditor: false
+        };
+
+        function persistAll() {
+            saveToStorage(STORAGE_KEYS.materials, state.materials);
+            saveToStorage(STORAGE_KEYS.flashcards, state.flashcards);
+            saveToStorage(STORAGE_KEYS.studyTime, { date: todayKey, minutes: state.studyMinutesToday });
+        }
+
+        // -------------------- RENDERING: SUBJECTS & LIBRARY --------------------
+        function renderSubjectTabs() {
+            const container = document.getElementById('subject-tabs');
+            container.innerHTML = SUBJECTS.map(sub => {
+                const active = state.activeSubject === sub;
+                return `<button onclick="setSubject('${sub.replace(/'/g, "\\'")}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    active
+                    ? 'bg-navy-900 dark:bg-emerald-600 text-white shadow'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }">${sub}</button>`;
+            }).join('');
+        }
+
+        function formatNoteHTML(text) {
+            if (!text) return '';
+            let safe = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            safe = safe.replace(/^###\s+(.*)$/gm, '<h3>$1</h3>');
+            safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            safe = safe.replace(/==(.*?)==/g, '<mark>$1</mark>');
+            return safe;
+        }
+
+        function renderLibrary() {
+            const grid = document.getElementById('materials-grid');
+            const emptyState = document.getElementById('empty-library');
+            const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('status-filter').value;
+
+            const filtered = state.materials.filter(item => {
+                const matchSubject = state.activeSubject === 'All' || item.subject === state.activeSubject;
+                const matchStatus = statusFilter === 'All' || item.status === statusFilter;
+                const matchBookmark = !state.onlyBookmarked || item.bookmarked;
+                const matchQuery = !query ||
+                    item.title.toLowerCase().includes(query) ||
+                    item.content.toLowerCase().includes(query) ||
+                    item.subject.toLowerCase().includes(query) ||
+                    (item.tags || []).some(t => t.toLowerCase().includes(query));
+                return matchSubject && matchStatus && matchBookmark && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const statusColors = {
+                    'Completed': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                    'Revising': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+                    'To Read': 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                };
+                const typeIcon = item.type === 'Link/Resource' ? 'fa-link text-sky-500' : item.type === 'Formula/Shortcut' ? 'fa-wand-magic-sparkles text-gold-500' : 'fa-file-lines text-emerald-500';
+                const plainSnippet = item.content.replace(/###\s+/g, '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/==/g, '');
+
+                return `
+                <article class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy-900/5 dark:bg-slate-800 text-navy-900 dark:text-emerald-300">
+                                <i class="fa-solid ${typeIcon} mr-1"></i> ${item.subject}
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${statusColors[item.status] || statusColors['To Read']}">${item.status}</span>
+                                <button onclick="toggleBookmark('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Bookmark">
+                                    <i class="${item.bookmarked ? 'fa-solid text-gold-500' : 'fa-regular text-slate-400'} fa-star text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <h3 onclick="openReaderModal('${item.id}')" class="cursor-pointer font-bold text-base sm:text-lg text-slate-800 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
+                            ${item.title}
+                        </h3>
+
+                        <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                            ${plainSnippet}
+                        </p>
+
+                        ${item.url ? `
+                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open External Resource
+                            </a>
+                        ` : ''}
+                    </div>
+
+                    <!-- Card Action Bar -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openReaderModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white text-xs font-bold transition-colors">
+                                Read
+                            </button>
+                            <button onclick="openEditorById('${item.id}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 text-slate-600 dark:text-slate-300 hover:text-sky-600 text-xs transition-colors" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="confirmDeleteMaterial('${item.id}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-500 hover:text-rose-600 text-xs transition-colors" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        <button onclick="openGeminiModal('${item.id}', 'edit')" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500/10 to-purple-500/10 hover:from-indigo-500 hover:to-purple-600 text-purple-700 dark:text-purple-300 hover:text-white border border-purple-500/30 text-xs font-bold transition-all flex items-center gap-1">
+                            <span>✨</span> Edit with Gemini
+                        </button>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function updateStats() {
+            const totalNotes = state.materials.filter(m => m.type !== 'Link/Resource').length;
+            const savedLinks = state.materials.filter(m => m.type === 'Link/Resource' || m.url).length;
+            const completed = state.materials.filter(m => m.status === 'Completed').length;
+
+            document.getElementById('stat-total-notes').textContent = totalNotes;
+            document.getElementById('stat-saved-links').textContent = savedLinks;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-study-time').innerHTML = `${state.studyMinutesToday} <span class="text-xs font-normal text-slate-300">min</span>`;
+        }
+
+        // -------------------- CRUD: MATERIALS --------------------
+        function saveMaterial(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const existing = editId ? state.materials.find(m => m.id === editId) : null;
+
+            const newItem = {
+                id: editId || 'mat-' + Date.now(),
+                title: document.getElementById('mat-title').value.trim(),
+                subject: document.getElementById('mat-subject').value,
+                type: document.getElementById('mat-type').value,
+                status: document.getElementById('mat-status').value,
+                url: document.getElementById('mat-url').value.trim(),
+                content: document.getElementById('mat-content').value.trim(),
+                tags: document.getElementById('mat-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+                bookmarked: existing ? existing.bookmarked : false,
+                createdAt: existing ? existing.createdAt : Date.now()
+            };
+
+            if (editId) {
+                state.materials = state.materials.map(m => m.id === editId ? newItem : m);
+            } else {
+                state.materials.unshift(newItem);
+            }
+
+            persistAll();
+            renderLibrary();
+            updateStats();
+            closeEditorModal();
+            showToast(editId ? 'Study material updated!' : 'New study material saved!');
+        }
+
+        function toggleBookmark(id) {
+            const item = state.materials.find(m => m.id === id);
+            if (!item) return;
+            item.bookmarked = !item.bookmarked;
+            persistAll();
+            renderLibrary();
+            showToast(item.bookmarked ? 'Added to bookmarks' : 'Removed from bookmarks');
+        }
+
+        function confirmDeleteMaterial(id) {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                state.materials = state.materials.filter(m => m.id !== id);
+                persistAll();
+                renderLibrary();
+                updateStats();
+                closeConfirmModal();
+                closeReaderModal();
+                showToast('Study material deleted');
+            };
+        }
+
+        // -------------------- GEMINI AI INTEGRATION --------------------
+        async function callGeminiAPI(systemPrompt, userPrompt) {
+            const apiKey = ""; // Provided automatically at runtime
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (attempt < delays.length && (response.status === 429 || response.status >= 500)) {
+                            await new Promise(res => setTimeout(res, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error(`API Error (${response.status})`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response from Gemini AI.');
+                    return text.trim();
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        function openGeminiModal(noteId = null, mode = 'edit', fromEditor = false) {
+            state.geminiMode = mode;
+            state.geminiTargetNoteId = noteId;
+            state.geminiFromEditor = fromEditor;
+
+            // Reset UI
+            document.getElementById('gemini-loading').classList.add('hidden');
+            document.getElementById('gemini-error').classList.add('hidden');
+            document.getElementById('gemini-preview-section').classList.add('hidden');
+            document.getElementById('gemini-custom-prompt').value = '';
+
+            const ctxBox = document.getElementById('gemini-context-box');
+            const createOpts = document.getElementById('gemini-create-options');
+            const quickActions = document.getElementById('gemini-quick-actions');
+            const editBtns = document.getElementById('gemini-apply-edit-btns');
+            const createBtns = document.getElementById('gemini-apply-create-btns');
+
+            if (mode === 'edit') {
+                const title = fromEditor
+                    ? (document.getElementById('mat-title').value.trim() || 'Untitled Draft')
+                    : (state.materials.find(m => m.id === noteId)?.title || 'Note');
+                const subject = fromEditor
+                    ? document.getElementById('mat-subject').value
+                    : (state.materials.find(m => m.id === noteId)?.subject || '');
+
+                document.getElementById('gemini-modal-title').textContent = 'Edit Note with Gemini AI';
+                document.getElementById('gemini-modal-subtitle').textContent = 'Choose a quick action or type a custom prompt to enhance this note';
+                document.getElementById('gemini-context-title').textContent = title;
+                document.getElementById('gemini-context-subject').textContent = subject;
+
+                ctxBox.classList.remove('hidden');
+                createOpts.classList.add('hidden');
+                quickActions.classList.remove('hidden');
+                editBtns.classList.remove('hidden');
+                createBtns.classList.add('hidden');
+            } else {
+                document.getElementById('gemini-modal-title').textContent = 'Generate Study Material with Gemini AI';
+                document.getElementById('gemini-modal-subtitle').textContent = 'Create brand-new banking exam notes or flashcards from any topic';
+                document.getElementById('gemini-gen-type').value = mode === 'flashcard' ? 'flashcard' : 'note';
+
+                ctxBox.classList.add('hidden');
+                createOpts.classList.remove('hidden');
+                quickActions.classList.add('hidden');
+                editBtns.classList.add('hidden');
+                createBtns.classList.remove('hidden');
+            }
+
+            document.getElementById('gemini-modal').classList.remove('hidden');
+        }
+
+        function closeGeminiModal() {
+            document.getElementById('gemini-modal').classList.add('hidden');
+        }
+
+        function openGeminiFromReader() {
+            if (!state.activeReaderId) return;
+            openGeminiModal(state.activeReaderId, 'edit', false);
+        }
+
+        function openGeminiFromEditor() {
+            const editId = document.getElementById('edit-id').value || null;
+            openGeminiModal(editId, 'edit', true);
+        }
+
+        async function runGeminiAI(quickInstruction = null) {
+            const customInput = document.getElementById('gemini-custom-prompt').value.trim();
+            const instruction = quickInstruction || customInput;
+
+            if (!instruction) {
+                showToast('Please enter a prompt or select a quick action.');
+                return;
+            }
+
+            const loadingEl = document.getElementById('gemini-loading');
+            const errorEl = document.getElementById('gemini-error');
+            const previewSection = document.getElementById('gemini-preview-section');
+            const runBtn = document.getElementById('gemini-run-btn');
+
+            loadingEl.classList.remove('hidden');
+            errorEl.classList.add('hidden');
+            previewSection.classList.add('hidden');
+            runBtn.disabled = true;
+
+            try {
+                let systemPrompt = "You are an expert Indian Banking Exam mentor (SBI PO, IBPS PO, RBI Grade B, RRB). Respond strictly in clear, concise English. Use clean formatting: '### Heading' for sections, '**bold**' for key terms, '==text==' for critical highlights, and '• ' for bullet points.";
+                let userPrompt = "";
+
+                if (state.geminiMode === 'edit') {
+                    const noteContent = state.geminiFromEditor
+                        ? document.getElementById('mat-content').value.trim()
+                        : (state.materials.find(m => m.id === state.geminiTargetNoteId)?.content || '');
+                    const noteTitle = state.geminiFromEditor
+                        ? document.getElementById('mat-title').value.trim()
+                        : (state.materials.find(m => m.id === state.geminiTargetNoteId)?.title || '');
+
+                    userPrompt = `Note Title: ${noteTitle}\n\nCurrent Note Content:\n${noteContent || '(Empty draft)'}\n\nUser Instruction: ${instruction}\n\nProvide only the improved/generated study content ready to be saved into the note.`;
+                } else {
+                    const genType = document.getElementById('gemini-gen-type').value;
+                    const genSubject = document.getElementById('gemini-gen-subject').value;
+                    if (genType === 'flashcard') {
+                        systemPrompt = "You are an Indian Banking Exam mentor. Generate 1 high-yield flashcard strictly in this exact format:\nQ: [Clear exam question]\nA: [Concise, accurate answer]";
+                        userPrompt = `Subject: ${genSubject}\nTopic/Request: ${instruction}`;
+                    } else {
+                        userPrompt = `Subject: ${genSubject}\nCreate a comprehensive, exam-focused study note on: ${instruction}`;
+                    }
+                }
+
+                const aiText = await callGeminiAPI(systemPrompt, userPrompt);
+                document.getElementById('gemini-preview-text').value = aiText;
+                previewSection.classList.remove('hidden');
+            } catch (err) {
+                errorEl.textContent = `Could not connect to Gemini AI: ${err.message}. Please try again.`;
+                errorEl.classList.remove('hidden');
+            } finally {
+                loadingEl.classList.add('hidden');
+                runBtn.disabled = false;
+            }
+        }
+
+        function applyGeminiEdit(action) {
+            const aiContent = document.getElementById('gemini-preview-text').value.trim();
+            if (!aiContent) return;
+
+            if (state.geminiFromEditor) {
+                const ta = document.getElementById('mat-content');
+                if (action === 'replace') {
+                    ta.value = aiContent;
+                    showToast('Editor content replaced with Gemini AI output!');
+                } else if (action === 'append') {
+                    ta.value = ta.value ? `${ta.value}\n\n${aiContent}` : aiContent;
+                    showToast('Gemini AI output appended to editor!');
+                } else if (action === 'new') {
+                    const title = (document.getElementById('mat-title').value.trim() || 'AI Study Note') + ' (AI Edition)';
+                    state.materials.unshift({
+                        id: 'mat-' + Date.now(),
+                        title,
+                        subject: document.getElementById('mat-subject').value,
+                        type: 'Note',
+                        status: 'To Read',
+                        bookmarked: false,
+                        url: '',
+                        tags: ['Gemini AI'],
+                        createdAt: Date.now(),
+                        content: aiContent
+                    });
+                    persistAll();
+                    renderLibrary();
+                    updateStats();
+                    showToast('Saved as a brand-new note!');
+                }
+                closeGeminiModal();
+                return;
+            }
+
+            const target = state.materials.find(m => m.id === state.geminiTargetNoteId);
+            if (!target) return;
+
+            if (action === 'replace') {
+                target.content = aiContent;
+                showToast('Note content updated with Gemini AI!');
+            } else if (action === 'append') {
+                target.content = `${target.content}\n\n${aiContent}`;
+                showToast('Gemini AI content appended to note!');
+            } else if (action === 'new') {
+                state.materials.unshift({
+                    id: 'mat-' + Date.now(),
+                    title: `${target.title} (AI Enhanced)`,
+                    subject: target.subject,
+                    type: target.type,
+                    status: 'To Read',
+                    bookmarked: false,
+                    url: target.url || '',
+                    tags: [...(target.tags || []), 'Gemini AI'],
+                    createdAt: Date.now(),
+                    content: aiContent
+                });
+                showToast('Saved as a new note in your library!');
+            }
+
+            persistAll();
+            renderLibrary();
+            updateStats();
+            if (state.activeReaderId === target.id) {
+                openReaderModal(target.id);
+            }
+            closeGeminiModal();
+        }
+
+        function saveGeminiGenerated() {
+            const aiText = document.getElementById('gemini-preview-text').value.trim();
+            if (!aiText) return;
+
+            const genType = document.getElementById('gemini-gen-type').value;
+            const genSubject = document.getElementById('gemini-gen-subject').value;
+            const promptTitle = document.getElementById('gemini-custom-prompt').value.trim();
+
+            if (genType === 'flashcard') {
+                const qMatch = aiText.match(/Q:\s*([\s\S]*?)(?=\nA:|$)/i);
+                const aMatch = aiText.match(/A:\s*([\s\S]*)/i);
+                const q = qMatch ? qMatch[1].trim() : (promptTitle || 'AI Generated Question');
+                const a = aMatch ? aMatch[1].trim() : aiText;
+
+                state.flashcards.unshift({
+                    id: 'fc-' + Date.now(),
+                    subject: genSubject,
+                    q,
+                    a
+                });
+                persistAll();
+                filterFlashcards();
+                closeGeminiModal();
+                switchView('revision');
+                showToast('AI Flashcard added to your deck!');
+            } else {
+                const newNote = {
+                    id: 'mat-' + Date.now(),
+                    title: promptTitle ? (promptTitle.charAt(0).toUpperCase() + promptTitle.slice(1)) : 'Gemini AI Study Note',
+                    subject: genSubject,
+                    type: 'Note',
+                    status: 'To Read',
+                    bookmarked: false,
+                    url: '',
+                    tags: ['Gemini AI', genSubject.split(' ')[0]],
+                    createdAt: Date.now(),
+                    content: aiText
+                };
+                state.materials.unshift(newNote);
+                persistAll();
+                renderLibrary();
+                updateStats();
+                closeGeminiModal();
+                switchView('library');
+                showToast('New AI study note saved to library!');
+            }
+        }
+
+        function copyGeminiPreview() {
+            const ta = document.getElementById('gemini-preview-text');
+            ta.select();
+            document.execCommand('copy');
+            showToast('AI preview copied to clipboard!');
+        }
+
+        // -------------------- FLASHCARDS LOGIC --------------------
+        function filterFlashcards() {
+            const sub = document.getElementById('fc-subject-filter').value;
+            state.fcFiltered = sub === 'All' ? [...state.flashcards] : state.flashcards.filter(f => f.subject === sub);
+            state.fcIndex = 0;
+            state.fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            const stage = document.getElementById('flashcard-stage');
+            const empty = document.getElementById('empty-flashcards');
+            const inner = document.getElementById('fc-inner');
+
+            if (state.fcFiltered.length === 0) {
+                stage.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            stage.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            const card = state.fcFiltered[state.fcIndex];
+            document.getElementById('fc-counter').textContent = `Card ${state.fcIndex + 1} / ${state.fcFiltered.length}`;
+            document.getElementById('fc-current-subject').textContent = card.subject;
+            document.getElementById('fc-question-text').textContent = card.q;
+            document.getElementById('fc-answer-text').textContent = card.a;
+            inner.classList.toggle('rotate-y-180', state.fcFlipped);
+        }
+
+        function flipFlashcard() {
+            state.fcFlipped = !state.fcFlipped;
+            document.getElementById('fc-inner').classList.toggle('rotate-y-180', state.fcFlipped);
+        }
+
+        function nextFlashcard() {
+            if (!state.fcFiltered.length) return;
+            state.fcIndex = (state.fcIndex + 1) % state.fcFiltered.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function prevFlashcard() {
+            if (!state.fcFiltered.length) return;
+            state.fcIndex = (state.fcIndex - 1 + state.fcFiltered.length) % state.fcFiltered.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            state.fcFiltered.sort(() => Math.random() - 0.5);
+            state.fcIndex = 0;
+            state.fcFlipped = false;
+            renderFlashcard();
+            showToast('Flashcards shuffled!');
+        }
+
+        function saveFlashcard(e) {
+            e.preventDefault();
+            state.flashcards.unshift({
+                id: 'fc-' + Date.now(),
+                subject: document.getElementById('fc-subject').value,
+                q: document.getElementById('fc-q-input').value.trim(),
+                a: document.getElementById('fc-a-input').value.trim()
+            });
+            persistAll();
+            document.getElementById('fc-q-input').value = '';
+            document.getElementById('fc-a-input').value = '';
+            closeFlashcardModal();
+            filterFlashcards();
+            showToast('Flashcard added!');
+        }
+
+        function deleteCurrentFlashcard() {
+            if (!state.fcFiltered.length) return;
+            const card = state.fcFiltered[state.fcIndex];
+            state.flashcards = state.flashcards.filter(f => f.id !== card.id);
+            persistAll();
+            filterFlashcards();
+            showToast('Flashcard deleted');
+        }
+
+        // -------------------- POMODORO TIMER --------------------
+        let timerInterval = null;
+        let timerSeconds = 25 * 60;
+        let timerMode = 'focus';
+        let isTimerRunning = false;
+        let elapsedFocusSec = 0;
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const secs = String(timerSeconds % 60).padStart(2, '0');
+            const formatted = `${mins}:${secs}`;
+            document.getElementById('timer-display').textContent = formatted;
+            document.getElementById('header-timer-display').textContent = formatted;
+            document.getElementById('mobile-timer-display').textContent = formatted;
+        }
+
+        function setTimerMode(mode) {
+            timerMode = mode;
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSeconds = mode === 'focus' ? 25 * 60 : 5 * 60;
+
+            document.getElementById('btn-mode-focus').className = mode === 'focus'
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow transition-all'
+                : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-all';
+            document.getElementById('btn-mode-break').className = mode === 'break'
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-gold-500 text-navy-950 shadow transition-all'
+                : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-all';
+
+            document.getElementById('timer-start-btn').innerHTML = '<i class="fa-solid fa-play"></i> Start';
+            document.getElementById('timer-status-text').textContent = mode === 'focus' ? 'Ready to Focus' : 'Break Time';
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-start-btn');
+            const status = document.getElementById('timer-status-text');
+
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> Resume';
+                status.textContent = 'Paused';
+            } else {
+                isTimerRunning = true;
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+                status.textContent = timerMode === 'focus' ? 'Focusing...' : 'Relaxing...';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        if (timerMode === 'focus') {
+                            elapsedFocusSec++;
+                            if (elapsedFocusSec >= 60) {
+                                state.studyMinutesToday++;
+                                elapsedFocusSec = 0;
+                                persistAll();
+                                updateStats();
+                            }
+                        }
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        btn.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+                        showToast(timerMode === 'focus' ? 'Great job! 25-minute focus session complete!' : 'Break over! Time to get back to study.');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() { setTimerMode(timerMode); }
+
+        // -------------------- UI HELPERS & MODALS --------------------
+        function switchView(view) {
+            document.getElementById('view-library').classList.toggle('hidden', view !== 'library');
+            document.getElementById('view-revision').classList.toggle('hidden', view !== 'revision');
+
+            document.getElementById('nav-library').className = view === 'library'
+                ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow'
+                : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+            document.getElementById('nav-revision').className = view === 'revision'
+                ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow'
+                : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+
+            document.getElementById('mnav-library').className = view === 'library'
+                ? 'flex-1 py-1.5 rounded-lg text-center bg-emerald-600 text-white'
+                : 'flex-1 py-1.5 rounded-lg text-center text-slate-300';
+            document.getElementById('mnav-revision').className = view === 'revision'
+                ? 'flex-1 py-1.5 rounded-lg text-center bg-emerald-600 text-white'
+                : 'flex-1 py-1.5 rounded-lg text-center text-slate-300';
+
+            if (view === 'revision') filterFlashcards();
+        }
+
+        function setSubject(sub) {
+            state.activeSubject = sub;
+            renderSubjectTabs();
+            renderLibrary();
+        }
+
+        function toggleBookmarkFilter() {
+            state.onlyBookmarked = !state.onlyBookmarked;
+            const btn = document.getElementById('bookmark-filter-btn');
+            const icon = document.getElementById('bookmark-filter-icon');
+            if (state.onlyBookmarked) {
+                btn.classList.add('border-gold-500', 'bg-amber-50', 'dark:bg-amber-950/30');
+                icon.classList.replace('fa-regular', 'fa-solid');
+            } else {
+                btn.classList.remove('border-gold-500', 'bg-amber-50', 'dark:bg-amber-950/30');
+                icon.classList.replace('fa-solid', 'fa-regular');
+            }
+            renderLibrary();
+        }
+
+        function openEditorModal(defaultType = 'Note', editItem = null) {
+            document.getElementById('editor-modal').classList.remove('hidden');
+            if (editItem) {
+                document.getElementById('editor-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-emerald-400"></i> Edit Study Material';
+                document.getElementById('edit-id').value = editItem.id;
+                document.getElementById('mat-title').value = editItem.title;
+                document.getElementById('mat-subject').value = editItem.subject;
+                document.getElementById('mat-type').value = editItem.type;
+                document.getElementById('mat-status').value = editItem.status;
+                document.getElementById('mat-url').value = editItem.url || '';
+                document.getElementById('mat-content').value = editItem.content;
+                document.getElementById('mat-tags').value = (editItem.tags || []).join(', ');
+            } else {
+                document.getElementById('editor-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-emerald-400"></i> Create Study Material';
+                document.getElementById('material-form').reset();
+                document.getElementById('edit-id').value = '';
+                document.getElementById('mat-type').value = defaultType;
+            }
+        }
+
+        function openEditorById(id) {
+            const item = state.materials.find(m => m.id === id);
+            if (item) openEditorModal(item.type, item);
+        }
+
+        function closeEditorModal() { document.getElementById('editor-modal').classList.add('hidden'); }
+
+        function formatText(type) {
+            const ta = document.getElementById('mat-content');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end) || 'text';
+            let replacement = selected;
+
+            if (type === 'bold') replacement = `**${selected}**`;
+            if (type === 'italic') replacement = `*${selected}*`;
+            if (type === 'heading') replacement = `\n### ${selected}`;
+            if (type === 'highlight') replacement = `==${selected}==`;
+            if (type === 'list') replacement = `\n• ${selected}`;
+
+            ta.value = ta.value.substring(0, start) + replacement + ta.value.substring(end);
+            ta.focus();
+        }
+
+        function openReaderModal(id) {
+            const item = state.materials.find(m => m.id === id);
+            if (!item) return;
+            state.activeReaderId = id;
+
+            document.getElementById('reader-subject').textContent = item.subject;
+            document.getElementById('reader-type').textContent = item.type;
+            document.getElementById('reader-title').textContent = item.title;
+            document.getElementById('reader-content').innerHTML = formatNoteHTML(item.content);
+
+            const urlBox = document.getElementById('reader-url-box');
+            if (item.url) {
+                urlBox.classList.remove('hidden');
+                document.getElementById('reader-url-text').textContent = item.url;
+                document.getElementById('reader-url-link').href = item.url;
+            } else {
+                urlBox.classList.add('hidden');
+            }
+
+            document.getElementById('reader-tags').innerHTML = (item.tags || []).map(t =>
+                `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${t}</span>`
+            ).join('');
+
+            const dateStr = new Date(item.createdAt || Date.now()).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+            document.getElementById('reader-date').textContent = `Added: ${dateStr}`;
+
+            const compBtn = document.getElementById('reader-complete-btn');
+            if (item.status === 'Completed') {
+                compBtn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Move to Revising';
+                compBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 text-sm font-bold transition-colors flex items-center gap-2';
+            } else {
+                compBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Mark Completed';
+                compBtn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center gap-2';
+            }
+
+            document.getElementById('reader-modal').classList.remove('hidden');
+        }
+
+        function closeReaderModal() {
+            document.getElementById('reader-modal').classList.add('hidden');
+            state.activeReaderId = null;
+        }
+
+        function editFromReader() {
+            const item = state.materials.find(m => m.id === state.activeReaderId);
+            if (!item) return;
+            closeReaderModal();
+            openEditorModal(item.type, item);
+        }
+
+        function toggleCompleteFromReader() {
+            const item = state.materials.find(m => m.id === state.activeReaderId);
+            if (!item) return;
+            item.status = item.status === 'Completed' ? 'Revising' : 'Completed';
+            persistAll();
+            renderLibrary();
+            updateStats();
+            openReaderModal(item.id);
+            showToast(item.status === 'Completed' ? 'Marked as Completed!' : 'Moved to Revising');
+        }
+
+        function copyReaderNote() {
+            const item = state.materials.find(m => m.id === state.activeReaderId);
+            if (!item) return;
+            const temp = document.createElement('textarea');
+            temp.value = `${item.title}\n\n${item.content.replace(/###\s+/g, '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/==/g, '')}`;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Note copied to clipboard!');
+        }
+
+        function confirmDeleteFromReader() {
+            if (state.activeReaderId) confirmDeleteMaterial(state.activeReaderId);
+        }
+
+        function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+        function openFlashcardModal() { document.getElementById('flashcard-modal').classList.remove('hidden'); }
+        function closeFlashcardModal() { document.getElementById('flashcard-modal').classList.add('hidden'); }
+        function openTimerModal() { document.getElementById('timer-modal').classList.remove('hidden'); }
+        function closeTimerModal() { document.getElementById('timer-modal').classList.add('hidden'); }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+            saveToStorage(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // -------------------- INITIALIZE APP --------------------
+        (function init() {
+            const savedTheme = loadFromStorage(STORAGE_KEYS.theme, 'light');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-sm';
+            }
+            renderSubjectTabs();
+            renderLibrary();
+            updateStats();
+            filterFlashcards();
+        })();
+    </script>
+</body>
+</html>
