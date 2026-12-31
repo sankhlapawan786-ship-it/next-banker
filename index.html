@@ -1314,9 +1314,12 @@
 <!-- 11. Gemini AI Studio Modal -->
 <div id="gemini-modal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:740px;">
-    <div class="modal-hdr" style="background:linear-gradient(135deg,#0f172a,#312e81,#581c87);">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,#0f172a,#312e81,#581c87); gap:10px; flex-wrap:wrap;">
       <h3>✨ Gemini AI Study Assistant</h3>
-      <button onclick="closeModal('gemini-modal')" style="color:#fff; font-size:18px;">✕</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <select id="gem-model-quick" class="select" style="width:auto; max-width:230px; padding:4px 8px; font-size:11.5px; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.25); color:#fff;" onchange="saveModelPref(this.value)" title="Switch Free-Tier Gemini Model"></select>
+        <button onclick="closeModal('gemini-modal')" style="color:#fff; font-size:18px;">✕</button>
+      </div>
     </div>
     <div class="modal-body">
       <div id="gem-nokey" class="hidden" style="padding:12px; border-radius:10px; background:rgba(245,158,11,0.14); border:1px solid #f59e0b; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -1387,12 +1390,16 @@
         <div id="set-key-msg" style="font-size:12px; margin-top:5px;"></div>
       </div>
       <div>
-        <label class="label">Gemini Model</label>
-        <select id="set-model" class="select" onchange="saveModelPref()">
-          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Default)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Fast)</option>
-        </select>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px;">
+          <label class="label" style="margin-bottom:0;">Free-Tier Gemini Model (Text &amp; Vision)</label>
+          <button type="button" class="btn btn-xs btn-soft" onclick="fetchAvailableFreeModels()">🔄 Sync Models from Key</button>
+        </div>
+        <select id="set-model" class="select" onchange="saveModelPref(this.value)"></select>
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-muted); margin-top:8px; cursor:pointer;">
+          <input type="checkbox" id="set-autofallback" checked onchange="saveAutoFallbackPref()">
+          <span>Auto-fallback to next free model if quota (429) or model error (404) occurs</span>
+        </label>
+        <div id="set-model-msg" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;"></div>
       </div>
       <div style="border-top:1px solid var(--border); padding-top:14px;">
         <label class="label">Full JSON Backup &amp; Restore</label>
@@ -1461,10 +1468,25 @@ const LS = {
   xp: 'nb_v4_xp',
   theme: 'nb_v4_theme',
   apiKey: 'nextbanker_gemini_key',
-  model: 'nb_v5_gemini_model'
+  model: 'nb_v5_gemini_model',
+  autoFallback: 'nb_v5_gemini_fallback',
+  customModels: 'nb_v5_gemini_custom_models'
 };
 
 const MODEL = 'gemini-4-hydrogen';
+
+// All latest Google AI Studio Free-Tier Gemini models (Text + Vision via generateContent)
+const FREE_GEMINI_MODELS = [
+  { id: 'gemini-helium', label: 'Gemini Helium — Latest Flagship Fast (Free Tier)' },
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen — Gemini 4 Free Tier (Default)' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash — Balanced & Reliable (Free Tier)' },
+  { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash — Fast General Purpose (Free Tier)' },
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite — Fastest / High Free Quota' },
+  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite — Lightweight High Quota (Free)' },
+  { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview — Free Tier' },
+  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash — Legacy Fallback (Free)' },
+  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite — Legacy Ultra-Fast (Free)' }
+];
 
 const SUBJECTS = [
   'All', 'Quantitative Aptitude', 'Reasoning', 'English', 'Hindi',
@@ -2753,21 +2775,12 @@ function toggleLightboxZoom() { document.getElementById('lightbox-img').classLis
 
 /* Gemini Vision Multimodal Helper */
 async function callGeminiVision(systemText, userText, dataUrls) {
-  const key = (localStorage.getItem(LS.apiKey) || '').trim();
-  if (!key) throw new Error('Missing Gemini API Key. Open ⚙️ Settings to save your free Google AI Studio key.');
-  const model = localStorage.getItem(LS.model) || MODEL;
   const parts = [{ text: userText }];
   (dataUrls || []).forEach(url => {
     const b64 = url.split(',')[1];
     if (b64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
   });
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts }], systemInstruction: { parts: [{ text: systemText }] } })
-  });
-  if (!res.ok) throw new Error(`Gemini Vision Error (${res.status}). Check API key or quota.`);
-  const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+  return callGeminiRequest(parts, systemText, true);
 }
 
 /* ---- SECTION 1: FULL & SECTIONAL MOCKS ---- */
@@ -3444,21 +3457,68 @@ function renderExamsAndSyllabus() {
 }
 
 /* ==================== 6. GEMINI AI & 5-MCQ RAPID QUIZ ==================== */
-async function callGemini(systemText, userText) {
+function getAllFreeModels() {
+  const extra = loadLS(LS.customModels, []);
+  const seen = new Set(FREE_GEMINI_MODELS.map(m => m.id));
+  const merged = [...FREE_GEMINI_MODELS];
+  extra.forEach(m => { if (m?.id && !seen.has(m.id)) { seen.add(m.id); merged.push(m); } });
+  return merged;
+}
+
+function populateModelSelects() {
+  const models = getAllFreeModels();
+  const saved = localStorage.getItem(LS.model) || MODEL;
+  const opts = models.map(m => `<option value="${esc(m.id)}" style="color:#0f172a;">${esc(m.label)}</option>`).join('');
+  ['set-model', 'gem-model-quick'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = opts;
+    if (models.some(m => m.id === saved)) el.value = saved;
+    else el.value = MODEL;
+  });
+}
+
+async function callGeminiRequest(parts, systemText, isVision = false) {
   const key = (localStorage.getItem(LS.apiKey) || '').trim();
   if (!key) throw new Error('Missing Gemini API Key. Open ⚙️ Settings & Backup to save your free Google AI Studio key.');
-  const model = localStorage.getItem(LS.model) || MODEL;
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: userText }] }], systemInstruction: { parts: [{ text: systemText }] } })
-  });
-  if (!res.ok) throw new Error(`Gemini API Error (${res.status}). Check your API key or free quota.`);
-  const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+
+  const primary = localStorage.getItem(LS.model) || MODEL;
+  const allowFallback = loadLS(LS.autoFallback, true);
+  const chain = allowFallback
+    ? [primary, ...FREE_GEMINI_MODELS.map(m => m.id).filter(id => id !== primary)]
+    : [primary];
+
+  let lastErr = '';
+  for (let i = 0; i < chain.length; i++) {
+    const model = chain[i];
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        systemInstruction: { parts: [{ text: systemText }] }
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      if (i > 0) showToast(`Switched to free fallback model: ${model}`);
+      return text;
+    }
+    lastErr = `${isVision ? 'Gemini Vision' : 'Gemini API'} Error (${res.status}) on ${model}.`;
+    // Only retry next free model on rate limit (429), unavailable (503), or unsupported/missing model (404)
+    if (!allowFallback || ![404, 429, 503].includes(res.status)) break;
+  }
+  throw new Error(`${lastErr} Check your API key or try another free model in Settings.`);
+}
+
+async function callGemini(systemText, userText) {
+  return callGeminiRequest([{ text: userText }], systemText, false);
 }
 
 function openGeminiModal(mode = 'create', noteId = null) {
   state.gemMode = mode; state.gemNoteId = noteId;
+  populateModelSelects();
   const hasKey = Boolean((localStorage.getItem(LS.apiKey) || '').trim());
   document.getElementById('gem-nokey').classList.toggle('hidden', hasKey);
   document.getElementById('gem-create-row').classList.toggle('hidden', mode === 'edit');
@@ -3585,8 +3645,11 @@ function closeQuizModal() { clearInterval(quizInt); closeModal('quiz-modal'); }
 /* ==================== 7. SETTINGS, BACKUP & UTILITIES ==================== */
 function openSettingsModal() {
   document.getElementById('set-apikey').value = localStorage.getItem(LS.apiKey) || '';
-  document.getElementById('set-model').value = localStorage.getItem(LS.model) || MODEL;
+  populateModelSelects();
+  const fbEl = document.getElementById('set-autofallback');
+  if (fbEl) fbEl.checked = loadLS(LS.autoFallback, true);
   document.getElementById('set-key-msg').textContent = '';
+  document.getElementById('set-model-msg').textContent = '';
   openModal('settings-modal');
 }
 function saveApiKey() {
@@ -3594,14 +3657,46 @@ function saveApiKey() {
   if (v) localStorage.setItem(LS.apiKey, v); else localStorage.removeItem(LS.apiKey);
   updateApiDot(); showToast(v ? 'Gemini API Key saved locally!' : 'API Key cleared');
 }
-function saveModelPref() { localStorage.setItem(LS.model, document.getElementById('set-model').value); showToast('Model updated'); }
+function saveModelPref(val) {
+  const chosen = val || document.getElementById('set-model')?.value || MODEL;
+  localStorage.setItem(LS.model, chosen);
+  populateModelSelects();
+  showToast(`Active model: ${chosen}`);
+}
+function saveAutoFallbackPref() {
+  const checked = Boolean(document.getElementById('set-autofallback')?.checked);
+  saveLS(LS.autoFallback, checked);
+  showToast(checked ? 'Auto-fallback enabled' : 'Auto-fallback disabled');
+}
+async function fetchAvailableFreeModels() {
+  saveApiKey();
+  const key = (localStorage.getItem(LS.apiKey) || '').trim();
+  const msg = document.getElementById('set-model-msg');
+  if (!key) { msg.textContent = 'Save your free API key first to sync models.'; msg.style.color = '#ef4444'; return; }
+  msg.textContent = 'Syncing available models from Google AI Studio...'; msg.style.color = '#818cf8';
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if (!res.ok) throw new Error(`API returned ${res.status}`);
+    const data = await res.json();
+    const usable = (data.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => ({ id: m.name.replace(/^models\//, ''), label: `${m.displayName || m.name.replace(/^models\//, '')} (${m.name.replace(/^models\//, '')})` }))
+      .filter(m => /(gemini|gemma)/i.test(m.id) && !/(embedding|tts|imagen|veo|lyria|robotics|live)/i.test(m.id));
+    saveLS(LS.customModels, usable);
+    populateModelSelects();
+    msg.textContent = `✅ Synced ${usable.length} generateContent models from your API key!`; msg.style.color = '#10b981';
+  } catch (e) {
+    msg.textContent = `❌ Could not sync: ${e.message}`; msg.style.color = '#ef4444';
+  }
+}
 async function testApiKey() {
   const msg = document.getElementById('set-key-msg');
   msg.textContent = 'Testing key...'; msg.style.color = '#818cf8';
   try {
     saveApiKey();
+    const active = localStorage.getItem(LS.model) || MODEL;
     const out = await callGemini('Reply with OK.', 'Ping');
-    msg.textContent = '✅ Connected! Response: ' + out.slice(0, 30); msg.style.color = '#10b981';
+    msg.textContent = `✅ Connected (${active})! Response: ` + out.slice(0, 30); msg.style.color = '#10b981';
   } catch (e) {
     msg.textContent = '❌ ' + e.message; msg.style.color = '#ef4444';
   }
@@ -3699,6 +3794,7 @@ setInterval(() => {
   document.getElementById('fc-filter').innerHTML = SUBJECTS.map(s => `<option value="${s}">${s === 'All' ? 'All Subjects' : s}</option>`).join('');
 
   initDialTicks();
+  populateModelSelects();
   updateApiDot();
   updateRankUI();
   renderSubjectPills();
