@@ -328,6 +328,41 @@
   .pbar { width: 100%; height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
   .pbar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #f59e0b); transition: width .4s; }
 
+  /* Multi-Screenshot Paste Zone & Lightbox */
+  .paste-zone {
+    border: 2px dashed var(--border); border-radius: 14px; padding: 16px;
+    background: var(--surface-2); text-align: center; transition: all .2s;
+  }
+  .paste-zone.dragover { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
+  .thumb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (max-width: 640px) { .thumb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .thumb-slot {
+    position: relative; aspect-ratio: 16/10; border-radius: 10px; overflow: hidden;
+    border: 1px dashed var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted);
+  }
+  .thumb-slot img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+  .thumb-rm {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(15,23,42,0.82); color: #fff; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sub-tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .sub-tab-btn {
+    flex: 1; min-width: 170px; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    color: var(--text-muted); background: transparent; transition: all .18s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .sub-tab-btn:hover { background: var(--surface-2); color: var(--text); }
+  .sub-tab-btn.active { background: var(--navy); color: #fff; box-shadow: 0 3px 10px rgba(15,23,42,0.2); }
+  .dark .sub-tab-btn.active { background: var(--emerald); color: #fff; }
+  .lb-img-wrap { max-width: 92vw; max-height: 80vh; overflow: auto; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .lb-img-wrap img { max-width: 100%; max-height: 78vh; border-radius: 10px; transition: transform .2s; cursor: zoom-in; }
+  .lb-img-wrap img.zoomed { transform: scale(1.75); transform-origin: center top; cursor: zoom-out; }
+
   /* Print */
   @media print {
     body * { visibility: hidden; }
@@ -605,8 +640,8 @@
 <!-- ==================== VIEW 5: GROWTH HUB (TRENDING PRODUCTIVITY PACK) ==================== -->
 <main id="view-growth" class="container hidden">
   <div class="pill-row" style="margin-bottom:18px;" id="growth-tabs">
-    <button class="pill active" data-gtab="heatmap" onclick="switchGrowthTab('heatmap')">🔥 Study Heatmap &amp; Rank</button>
-    <button class="pill" data-gtab="mocks" onclick="switchGrowthTab('mocks')">📊 Mock Test Tracker</button>
+    <button class="pill active" data-gtab="heatmap" onclick="switchGrowthTab('heatmap')">🔥 Overview &amp; Heatmap</button>
+    <button class="pill" data-gtab="mocks" onclick="switchGrowthTab('mocks')">📊 Mock &amp; Practice Center</button>
     <button class="pill" data-gtab="mistakes" onclick="switchGrowthTab('mistakes')">🧠 Mistake Notebook <span class="nav-badge" id="mistake-due-badge" style="margin-left:4px;">0</span></button>
     <button class="pill" data-gtab="exams" onclick="switchGrowthTab('exams')">🎯 Exam Countdown &amp; Syllabus</button>
   </div>
@@ -617,38 +652,133 @@
       <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Current Streak</div><div id="hm-cur-streak" style="font-size:26px; font-weight:800; color:#f59e0b; margin-top:4px;">0 Days</div></div>
       <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Longest Streak</div><div id="hm-max-streak" style="font-size:26px; font-weight:800; color:#10b981; margin-top:4px;">0 Days</div></div>
       <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Total Focus Hours</div><div id="hm-total-hrs" style="font-size:26px; font-weight:800; color:#6366f1; margin-top:4px;">0.0h</div></div>
-      <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Today's Study</div><div id="hm-today-mins" style="font-size:26px; font-weight:800; color:#ef4444; margin-top:4px;">0m</div></div>
+      <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Practice Summary</div><div id="hm-practice-summary" style="font-size:13px; font-weight:700; color:var(--text); margin-top:6px;">0 Mocks • 0 Guidely • 0 Doubts</div></div>
+    </div>
+  <!-- 5B: MOCK & PRACTICE CENTER (3 DEDICATED SECTIONS) -->
+  <section id="gtab-mocks" class="hidden" style="display:flex; flex-direction:column; gap:18px;">
+    <div class="sub-tab-bar" id="mock-sub-tabs">
+      <button class="sub-tab-btn active" data-mtab="full" onclick="switchMockSubTab('full')">📊 1. Full &amp; Sectional Mocks</button>
+      <button class="sub-tab-btn" data-mtab="guidely" onclick="switchMockSubTab('guidely')">📄 2. Guidely PDF Quiz</button>
+      <button class="sub-tab-btn" data-mtab="doubts" onclick="switchMockSubTab('doubts')">❓ 3. Doubt Questions <span class="nav-badge" id="doubt-pending-badge">0</span></button>
     </div>
 
-    <div class="card" style="display:flex; flex-direction:column; gap:14px;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <div>
-          <h3 style="font-size:17px;">🔥 16-Week Study Intensity Heatmap</h3>
-          <p style="font-size:12.5px; color:var(--text-muted);">Hover any square to see exact date &amp; study minutes. Auto-updates from Focus Timer &amp; Offline logs.</p>
+    <!-- SUB-SECTION 1: FULL & SECTIONAL MOCK PERFORMANCE -->
+    <div id="mtab-full" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="fm-f-type" class="select" style="width:auto;" onchange="renderFullMocks()">
+            <option value="All">All Types</option><option value="Full Mock">Full Mock</option><option value="Sectional Mock">Sectional Mock</option>
+          </select>
+          <select id="fm-f-exam" class="select" style="width:auto;" onchange="renderFullMocks()">
+            <option value="All">All Exams</option><option>IBPS RRB PO</option><option>IBPS RRB Clerk</option><option>SBI PO</option><option>SBI Clerk</option><option>IBPS PO</option><option>IBPS Clerk</option><option>RBI Grade B</option><option>SSC CGL</option><option>Other</option>
+          </select>
+          <select id="fm-f-plat" class="select" style="width:auto;" onchange="renderFullMocks()">
+            <option value="All">All Platforms</option><option>Oliveboard</option><option>Smartkeeda</option><option>Testbook</option><option>Guidely</option><option>Adda247</option><option>PracticeMock</option><option>Other</option>
+          </select>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="openOfflineLogModal()">+ Log Offline Study Time</button>
+        <button class="btn btn-primary" onclick="openMockModal()">+ Log Mock / Paste Screenshots</button>
       </div>
-      <div class="heatmap-grid" id="heatmap-grid"></div>
-      <div style="display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--text-muted);">
-        <span id="hm-hover-info">Hover a day to inspect study minutes</span>
-        <div style="display:flex; align-items:center; gap:4px;">Less <span class="hm-cell"></span><span class="hm-cell hm-l1"></span><span class="hm-cell hm-l2"></span><span class="hm-cell hm-l3"></span><span class="hm-cell hm-l4"></span> More</div>
+
+      <div class="grid-3" id="fm-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:4px;">📈 Full &amp; Sectional Score % &amp; Percentile Trend</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"><span style="color:#10b981; font-weight:700;">● Score %</span> &nbsp; <span style="color:#6366f1; font-weight:700;">● Percentile %</span></p>
+          <div id="fm-trend-chart" style="width:100%; overflow-x:auto;"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:4px;">🎯 Subject-Wise Average Accuracy &amp; Marks</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Independent breakdown from your Full &amp; Sectional mocks.</p>
+          <div id="fm-subject-bars" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
       </div>
+
+      <div id="fm-history-list" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
 
-    <!-- Gamified Banking Rank & XP -->
-    <div class="card" style="display:flex; flex-direction:column; gap:12px;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <div>
-          <span class="badge b-gold" style="margin-bottom:6px;">BANKING CAREER RANK</span>
-          <h3 id="rank-title" style="font-size:22px;">Aspirant</h3>
-          <p id="rank-next-text" style="font-size:12.5px; color:var(--text-muted);">Earn XP from Pomodoros, Mocks, Mistakes reviewed, Tasks &amp; Calculation Tests.</p>
+    <!-- SUB-SECTION 2: GUIDELY PDF QUIZ (INDEPENDENT TRACKER) -->
+    <div id="mtab-guidely" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1;">
+          <select id="gq-f-level" class="select" style="width:auto;" onchange="renderGuidelyQuizzes()">
+            <option value="All">All Levels</option><option value="Prelims">Prelims</option><option value="Mains">Mains</option>
+          </select>
+          <select id="gq-f-sub" class="select" style="width:auto;" onchange="renderGuidelyQuizzes()">
+            <option value="All">All Subjects</option><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>Hindi</option><option>Banking &amp; GA</option><option>Computer</option><option>Mixed</option>
+          </select>
+          <input id="gq-f-search" class="input" style="max-width:240px;" placeholder="Search Day / Bundle..." oninput="renderGuidelyQuizzes()">
         </div>
-        <div style="text-align:right;">
-          <div id="rank-xp-big" style="font-size:28px; font-weight:800; color:#10b981;">0 XP</div>
+        <button class="btn btn-primary" onclick="openGuidelyModal()">+ Log Guidely Quiz / Paste</button>
+      </div>
+
+      <div class="grid-3" id="gq-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:4px;">📈 Guidely Quiz Score % &amp; Accuracy % Trend</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"><span style="color:#0ea5e9; font-weight:700;">● Score %</span> &nbsp; <span style="color:#f59e0b; font-weight:700;">● Accuracy %</span></p>
+          <div id="gq-trend-chart" style="width:100%; overflow-x:auto;"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:4px;">📚 Subject-Wise Guidely Accuracy &amp; Questions</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Strictly isolated from Full/Sectional mock analytics.</p>
+          <div id="gq-subject-bars" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </div>
-      <div class="pbar"><div class="pbar-fill" id="rank-pbar" style="width:0%"></div></div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;" id="rank-ladder"></div>
+
+      <div id="gq-history-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+
+    <!-- SUB-SECTION 3: DOUBT QUESTIONS SCREENSHOT VAULT -->
+    <div id="mtab-doubts" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <!-- Fast Capture Card -->
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h3 style="font-size:16px;">❓ Fast Doubt Capture (Press Ctrl+V Anywhere Here)</h3>
+            <p style="font-size:12px; color:var(--text-muted);">Paste up to 4 screenshots (Question + Solution/Diagram) and solve instantly with Gemini Vision.</p>
+          </div>
+          <button type="button" class="btn-ai btn-sm" onclick="solveDoubtCaptureWithGemini()">✨ Solve &amp; Explain with Gemini</button>
+        </div>
+
+        <div id="db-paste-zone" class="paste-zone" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDropImages(event,'doubt')">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
+            <span style="font-size:12.5px; font-weight:600;">📋 Press <strong>Ctrl+V</strong> to paste screenshot</span>
+            <button type="button" class="btn btn-xs btn-soft" onclick="pasteFromClipboard('doubt')">Paste from Clipboard</button>
+            <label class="btn btn-xs btn-primary" style="cursor:pointer;">Upload Images<input type="file" accept="image/*" multiple class="hidden" onchange="handleFileImages(event,'doubt')"></label>
+          </div>
+          <div id="db-thumbs" class="thumb-grid"></div>
+        </div>
+
+        <form onsubmit="saveDoubt(event)" style="display:flex; flex-direction:column; gap:10px;">
+          <input type="hidden" id="db-edit-id">
+          <div class="grid-4">
+            <input id="db-title" class="input" required placeholder="Topic / Title (e.g., Circular Puzzle 8 Persons)">
+            <select id="db-sub" class="select"><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>Hindi</option><option>Banking &amp; GA</option><option>Computer</option></select>
+            <select id="db-src" class="select"><option>Full/Sectional Mock</option><option>Guidely PDF Quiz</option><option>Book / Class</option><option>Other</option></select>
+            <select id="db-status" class="select"><option>Pending</option><option>Solved</option><option>Revise</option></select>
+          </div>
+          <textarea id="db-notes" class="textarea" rows="3" placeholder="Notes, shortcut trick, or Gemini AI solution..."></textarea>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="resetDoubtForm()">Clear Form</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="db-save-btn">Save Doubt</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filters & Summary -->
+      <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="db-f-status" class="select" style="width:auto;" onchange="renderDoubts()"><option value="All">All Status</option><option>Pending</option><option>Solved</option><option>Revise</option></select>
+          <select id="db-f-sub" class="select" style="width:auto;" onchange="renderDoubts()"><option value="All">All Subjects</option><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>Hindi</option><option>Banking &amp; GA</option><option>Computer</option></select>
+          <select id="db-f-src" class="select" style="width:auto;" onchange="renderDoubts()"><option value="All">All Sources</option><option>Full/Sectional Mock</option><option>Guidely PDF Quiz</option><option>Book / Class</option><option>Other</option></select>
+          <input id="db-f-search" class="input" style="max-width:200px;" placeholder="Search doubts..." oninput="renderDoubts()">
+        </div>
+        <div id="db-summary" style="font-size:12.5px; font-weight:700; color:var(--text-muted);">0 Total • 0 Pending • 0 Solved</div>
+      </div>
+
+      <div id="db-grid" class="grid-2"></div>
     </div>
   </section>
 
@@ -803,103 +933,103 @@
             <option value="rain" style="color:#000;">Rain</option>
             <option value="wind" style="color:#000;">Wind</option>
             <option value="brown" style="color:#000;">Brown Noise</option>
-            <option value="white" style="color:#000;">White Noise</option>
-            <option value="tick" style="color:#000;">Clock Tick</option>
-          </select>
-          <input type="range" id="noise-vol" min="0" max="1" step="0.05" value="0.3" style="width:65px; accent-color:#ef4444;" oninput="setNoiseVolume(this.value)">
+<!-- 8. Log Full/Sectional Mock Test Modal (with Multi-Screenshot & Gemini Vision Auto-Extract) -->
+<div id="mock-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-hdr"><h3>📊 Log Full / Sectional Mock</h3><button onclick="closeModal('mock-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+    <form class="modal-body" onsubmit="saveMockTest(event)">
+      <div id="mk-paste-zone" class="paste-zone" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDropImages(event,'mock')">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
+          <span style="font-size:12.5px; font-weight:600;">📋 Paste up to 4 Result Screenshots (<strong>Ctrl+V</strong>)</span>
+          <button type="button" class="btn btn-xs btn-soft" onclick="pasteFromClipboard('mock')">Paste from Clipboard</button>
+          <label class="btn btn-xs btn-primary" style="cursor:pointer;">Upload<input type="file" accept="image/*" multiple class="hidden" onchange="handleFileImages(event,'mock')"></label>
+          <button type="button" class="btn-ai btn-xs" onclick="autoExtractMockWithGemini()">✨ Auto-Extract from Screenshots (Gemini AI)</button>
         </div>
+        <div id="mk-thumbs" class="thumb-grid"></div>
       </div>
-    </div>
 
-    <!-- Right Side Panels in Focus Mode -->
-    <div style="width:320px; max-width:100%; display:flex; flex-direction:column; gap:14px; flex-shrink:0;">
-      <div class="glass-panel">
-        <div style="font-size:12px; font-weight:700; color:#cbd5e1;">🔴 Focus Time of Today</div>
-        <div id="fp-today-time" style="font-size:28px; font-weight:800; color:#f87171; margin-top:4px;">0m</div>
+      <div class="grid-3">
+        <div><label class="label">Mock Title *</label><input id="mk-name" class="input" required placeholder="e.g., IBPS RRB PO Prelims Mock 4"></div>
+        <div><label class="label">Mock Type</label><select id="mk-type" class="select"><option>Full Mock</option><option>Sectional Mock</option></select></div>
+        <div><label class="label">Exam</label><select id="mk-exam" class="select"><option>IBPS RRB PO</option><option>IBPS RRB Clerk</option><option>SBI PO</option><option>SBI Clerk</option><option>IBPS PO</option><option>IBPS Clerk</option><option>RBI Grade B</option><option>SSC CGL</option><option>Other</option></select></div>
       </div>
-      <div class="glass-panel" style="flex:1; max-height:260px; overflow-y:auto;">
-        <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:10px;">📋 Today's Tasks</div>
-        <div id="fp-today-tasks" style="display:flex; flex-direction:column; gap:7px; font-size:12px;"></div>
+      <div class="grid-4">
+        <div><label class="label">Platform</label><select id="mk-plat" class="select"><option>Oliveboard</option><option>Smartkeeda</option><option>Testbook</option><option>Guidely</option><option>Adda247</option><option>PracticeMock</option><option>Other</option></select></div>
+        <div><label class="label">Date</label><input id="mk-date" type="date" class="input" required></div>
+        <div><label class="label">Score *</label><input id="mk-score" type="number" step="0.25" class="input" required placeholder="68.5"></div>
+        <div><label class="label">Max Marks *</label><input id="mk-max" type="number" step="0.25" value="100" class="input" required></div>
       </div>
-      <div class="glass-panel">
-        <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:8px;">📊 Today's Focus Time Records</div>
-        <div id="fp-timeline" style="height:10px; border-radius:999px; background:rgba(255,255,255,0.12); position:relative; overflow:hidden; margin-bottom:8px;"></div>
-        <div id="fp-records" style="font-size:11px; color:#94a3b8; max-height:90px; overflow-y:auto; display:flex; flex-direction:column; gap:3px;"></div>
+      <div class="grid-4">
+        <div><label class="label">Percentile % *</label><input id="mk-perc" type="number" step="0.1" max="100" class="input" required placeholder="91.4"></div>
+        <div><label class="label">Accuracy % *</label><input id="mk-acc" type="number" step="0.1" max="100" class="input" required placeholder="89.0"></div>
+        <div><label class="label">Rank / Total</label><input id="mk-rank" class="input" placeholder="e.g., 420 / 15000"></div>
+        <div><label class="label">Time Taken</label><input id="mk-time" class="input" placeholder="e.g., 44m 20s"></div>
       </div>
-    </div>
-  </div>
-
-  <!-- 60s Break Reset Guided Breathing Sub-Overlay -->
-  <div id="breathing-overlay" class="hidden" style="position:absolute; inset:0; z-index:10; background:rgba(6,10,20,0.92); backdrop-filter:blur(10px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center; padding:20px;">
-    <h2 style="font-size:22px;">🌬️ 60-Second Break Reset</h2>
-    <p style="font-size:13px; color:#94a3b8; max-width:380px;">Follow the circle: Inhale deeply (4s), Hold (2s), Slow Exhale (4s) to reset focus.</p>
-    <div class="breathe-circle">
-      <div id="breathe-sec" style="font-size:32px; font-weight:800; font-family:monospace;">60s</div>
-    </div>
-    <div id="breathe-cue" style="font-size:16px; font-weight:700; color:#6ee7b7;">Inhale Slowly...</div>
-    <button class="btn btn-soft" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);" onclick="toggleGuidedBreathing()">Close Reset</button>
+      <div class="grid-3">
+        <input id="mk-cor" type="number" class="input" placeholder="Correct Qs">
+        <input id="mk-inc" type="number" class="input" placeholder="Incorrect Qs">
+        <input id="mk-una" type="number" class="input" placeholder="Unattempted Qs">
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--text-muted);">Sectional Marks &amp; Accuracy (Auto-filled by Gemini or Manual)</div>
+      <div class="grid-3">
+        <input id="mk-s-quant" type="number" step="0.25" class="input" placeholder="Quant Marks">
+        <input id="mk-s-reas" type="number" step="0.25" class="input" placeholder="Reasoning Marks">
+        <input id="mk-s-eng" type="number" step="0.25" class="input" placeholder="English Marks">
+        <input id="mk-s-hin" type="number" step="0.25" class="input" placeholder="Hindi Marks">
+        <input id="mk-s-ga" type="number" step="0.25" class="input" placeholder="Banking & GA Marks">
+        <input id="mk-s-comp" type="number" step="0.25" class="input" placeholder="Computer Marks">
+      </div>
+      <textarea id="mk-insights" class="textarea" rows="2" placeholder="AI Insights / Key weak areas..."></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('mock-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Mock (+30 XP)</button>
+      </div>
+    </form>
   </div>
 </div>
 
-<!-- ==================== MODALS ==================== -->
-
-<!-- 1. Add/Edit Study Material Modal -->
-<div id="material-modal" class="modal-backdrop hidden">
-  <div class="modal-box">
-    <div class="modal-hdr"><h3 id="mat-modal-title">Add Study Material</h3><button onclick="closeModal('material-modal')" style="color:#fff; font-size:18px;">✕</button></div>
-    <form class="modal-body" onsubmit="saveMaterial(event)">
-      <input type="hidden" id="mat-edit-id">
-      <div class="pill-row" id="mat-type-tabs">
-        <button type="button" class="pill active" data-mt="note" onclick="switchMatTab('note')">📝 Rich Note</button>
-        <button type="button" class="pill" data-mt="pdf" onclick="switchMatTab('pdf')">📄 Upload PDF</button>
-        <button type="button" class="pill" data-mt="html" onclick="switchMatTab('html')">💻 Upload/Paste HTML</button>
-        <button type="button" class="pill" data-mt="link" onclick="switchMatTab('link')">🔗 External Link</button>
-      </div>
-      <div><label class="label">Title *</label><input id="mat-title" class="input" required placeholder="e.g., Syllogism Rules or SBI PO PDF"></div>
-      <div class="grid-2">
-        <div><label class="label">Subject</label><select id="mat-subject" class="select"></select></div>
-        <div><label class="label">Status</label><select id="mat-status" class="select"><option>To Read</option><option>Revising</option><option>Mastered</option></select></div>
-      </div>
-
-      <div id="mp-note">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-          <label class="label" style="margin:0;">Note Content</label>
-          <div style="display:flex; gap:5px;">
-            <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('bold')"><strong>B</strong></button>
-            <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('list')">• List</button>
-            <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('highlight')">🖍 Highlight</button>
-            <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('heading')">H3</button>
-          </div>
+<!-- 8B. Log Guidely PDF Quiz Modal -->
+<div id="guidely-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:740px;">
+    <div class="modal-hdr"><h3>📄 Log Guidely PDF Quiz</h3><button onclick="closeModal('guidely-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+    <form class="modal-body" onsubmit="saveGuidelyQuiz(event)">
+      <div id="gq-paste-zone" class="paste-zone" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDropImages(event,'guidely')">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
+          <span style="font-size:12.5px; font-weight:600;">📋 Paste up to 4 Guidely Screenshots (<strong>Ctrl+V</strong>)</span>
+          <button type="button" class="btn btn-xs btn-soft" onclick="pasteFromClipboard('guidely')">Paste from Clipboard</button>
+          <label class="btn btn-xs btn-primary" style="cursor:pointer;">Upload<input type="file" accept="image/*" multiple class="hidden" onchange="handleFileImages(event,'guidely')"></label>
+          <button type="button" class="btn-ai btn-xs" onclick="autoExtractGuidelyWithGemini()">✨ Auto-Extract Quiz Details (Gemini AI)</button>
         </div>
-        <textarea id="mat-content" class="textarea" rows="6" placeholder="Write notes, shortcuts, or rules..."></textarea>
+        <div id="gq-thumbs" class="thumb-grid"></div>
       </div>
 
-      <div id="mp-pdf" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
-        <div style="padding:18px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
-          <input type="file" id="mat-pdf-file" accept=".pdf,application/pdf" class="hidden" onchange="onPdfSelected(event)">
-          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('mat-pdf-file').click()">📄 Choose .pdf File</button>
-          <p id="mat-pdf-status" style="font-size:12px; color:var(--text-muted); margin-top:6px;">Stored offline in IndexedDB (NextBankerVaultDB).</p>
-        </div>
+      <div class="grid-3">
+        <div><label class="label">Quiz Title *</label><input id="gq-title" class="input" required placeholder="e.g., RRB PO Prelims Day 12 - Quant"></div>
+        <div><label class="label">Bundle Day</label><input id="gq-day" class="input" placeholder="e.g., Day 12"></div>
+        <div><label class="label">Level</label><select id="gq-level" class="select"><option>Prelims</option><option>Mains</option></select></div>
       </div>
-
-      <div id="mp-html" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <input type="file" id="mat-html-file" accept=".html,.htm" class="hidden" onchange="onMatHtmlSelected(event)">
-          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('mat-html-file').click()">💻 Upload .html File</button>
-          <span id="mat-html-status" style="font-size:12px; color:var(--text-muted);">Or paste HTML below</span>
-        </div>
-        <textarea id="mat-html-code" class="textarea" rows="5" style="font-family:monospace; font-size:12px;" placeholder="Paste standalone <!DOCTYPE html>... code"></textarea>
+      <div class="grid-4">
+        <div><label class="label">Subject</label><select id="gq-sub" class="select"><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>Hindi</option><option>Banking &amp; GA</option><option>Computer</option><option>Mixed</option></select></div>
+        <div><label class="label">Date</label><input id="gq-date" type="date" class="input" required></div>
+        <div><label class="label">Score *</label><input id="gq-score" type="number" step="0.25" class="input" required placeholder="34.5"></div>
+        <div><label class="label">Max Marks *</label><input id="gq-max" type="number" step="0.25" value="40" class="input" required></div>
       </div>
-
-      <div id="mp-link" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
-        <div><label class="label">URL (YouTube, Google Drive PDF, Webpage)</label><input id="mat-url" type="url" class="input" placeholder="https://..."></div>
-        <div><label class="label">Description</label><textarea id="mat-link-desc" class="textarea" rows="2" placeholder="Optional note about this link..."></textarea></div>
+      <div class="grid-4">
+        <div><label class="label">Total Qs</label><input id="gq-totalq" type="number" class="input" placeholder="40"></div>
+        <div><label class="label">Correct</label><input id="gq-cor" type="number" class="input" placeholder="35"></div>
+        <div><label class="label">Incorrect</label><input id="gq-inc" type="number" class="input" placeholder="2"></div>
+        <div><label class="label">Skipped</label><input id="gq-skip" type="number" class="input" placeholder="3"></div>
       </div>
-
-      <div><label class="label">Tags (comma-separated)</label><input id="mat-tags" class="input" placeholder="SBI PO, Prelims, High Yield"></div>
+      <div class="grid-4">
+        <div><label class="label">Accuracy % *</label><input id="gq-acc" type="number" step="0.1" max="100" class="input" required placeholder="94.5"></div>
+        <div><label class="label">Percentile %</label><input id="gq-perc" type="number" step="0.1" max="100" class="input" placeholder="92.0"></div>
+        <div><label class="label">Time Taken</label><input id="gq-time" class="input" placeholder="e.g., 18m 30s"></div>
+        <div><label class="label">Avg Sec / Q</label><input id="gq-speed" type="number" step="0.1" class="input" placeholder="29.5"></div>
+      </div>
+      <input id="gq-weak" class="input" placeholder="Weak Topics (e.g., Caselet DI, Boat & Stream)">
       <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="closeModal('material-modal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Material</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('guidely-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Guidely Quiz (+25 XP)</button>
       </div>
     </form>
   </div>
@@ -913,19 +1043,19 @@
         <span class="badge b-note" id="rd-sub">Subject</span>
         <span class="badge b-slate" id="rd-status">Status</span>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-ai btn-xs" onclick="openGeminiForReader()">✨ Edit with Gemini</button>
-        <button class="btn btn-xs" style="background:#f59e0b; color:#0f172a;" onclick="launchRapidQuiz(state.readerId)">⚡ 5-MCQ Rapid Quiz</button>
-        <button class="btn btn-xs btn-soft" onclick="copyReaderText()">📋 Copy</button>
-        <button class="btn btn-xs btn-soft" onclick="window.print()">🖨️ Print</button>
-        <button onclick="closeModal('reader-modal')" style="color:#fff; font-size:18px; margin-left:4px;">✕</button>
-      </div>
+<!-- 14. Full-Screen Zoom Lightbox (with Prev/Next & Zoom Toggle) -->
+<div id="lightbox-modal" class="modal-backdrop hidden" style="flex-direction:column; gap:12px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; width:100%; max-width:92vw; color:#fff;">
+    <span id="lb-counter" style="font-size:13px; font-weight:700;">1 / 1</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="lightboxNav(-1)">← Prev</button>
+      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="lightboxNav(1)">Next →</button>
+      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="toggleLightboxZoom()">🔍 Zoom</button>
+      <button class="btn btn-xs" style="background:#ef4444; color:#fff;" onclick="closeModal('lightbox-modal')">✕ Close</button>
     </div>
-    <div id="reader-print-area" class="modal-body">
-      <h2 id="rd-title" style="font-size:22px;"></h2>
-      <div id="rd-body" class="note-body"></div>
-      <div id="rd-tags" style="display:flex; gap:6px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:12px;"></div>
-    </div>
+  </div>
+  <div class="lb-img-wrap">
+    <img id="lightbox-img" src="" alt="Screenshot" onclick="toggleLightboxZoom()">
   </div>
 </div>
 
@@ -1235,6 +1365,8 @@ const LS = {
   focusLogs: 'nb_v4_focus_logs',
   heatmap: 'nb_v4_heatmap',
   mocks: 'nb_v4_mocks',
+  guidely: 'nb_v4_guidely',
+  doubts: 'nb_v4_doubts',
   mistakes: 'nb_v4_mistakes',
   exams: 'nb_v4_exams',
   syllabus: 'nb_v4_syllabus',
@@ -1265,12 +1397,13 @@ function saveLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const DB_NAME = 'NextBankerVaultDB';
 function openDB() {
   return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, 3);
+    const req = indexedDB.open(DB_NAME, 4);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('vaultTests')) db.createObjectStore('vaultTests', { keyPath: 'slot' });
       if (!db.objectStoreNames.contains('mistakeImgs')) db.createObjectStore('mistakeImgs', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('screenshots')) db.createObjectStore('screenshots', { keyPath: 'id' });
     };
     req.onsuccess = () => res(req.result);
     req.onerror = () => rej(req.error);
@@ -1411,6 +1544,8 @@ let state = {
   focusLogs: loadLS(LS.focusLogs, []),
   heatmap: loadLS(LS.heatmap, { [todayISO()]: 25 }),
   mocks: loadLS(LS.mocks, []),
+  guidely: loadLS(LS.guidely, []),
+  doubts: loadLS(LS.doubts, []),
   mistakes: loadLS(LS.mistakes, []),
   exams: loadLS(LS.exams, SEED_EXAMS),
   syllabus: loadLS(LS.syllabus, SEED_SYLLABUS),
@@ -1423,9 +1558,9 @@ let state = {
   vaultTab: 'upload', tempVaultHtml: '', tempVaultName: '',
   fcFiltered: [], fcIdx: 0, fcFlipped: false,
   todoFilter: 'today', selectedTaskId: null, showCompleted: true, quickPomo: 2,
-  mockFilter: 'All', mistakeFilter: 'due', tempMistakeImg: null,
-  // Focus Timer
-  focusTaskId: null, focusMode: 'countdown', focusLabel: 'Pomodoro',
+  mockSubTab: 'full', tempMockImgs: [], tempGuidelyImgs: [], tempDoubtImgs: [],
+  tempMockBreakdown: [], lbImages: [], lbIndex: 0,
+  mistakeFilter: 'due', tempMistakeImg: null,
   focusTotalSec: 1500, focusRemSec: 1500, focusElapsedSec: 0,
   focusRunning: false, focusStartStr: null,
   // Gemini
@@ -1441,6 +1576,8 @@ function persistAll() {
   saveLS(LS.focusLogs, state.focusLogs);
   saveLS(LS.heatmap, state.heatmap);
   saveLS(LS.mocks, state.mocks);
+  saveLS(LS.guidely, state.guidely);
+  saveLS(LS.doubts, state.doubts);
   saveLS(LS.mistakes, state.mistakes);
   saveLS(LS.exams, state.exams);
   saveLS(LS.syllabus, state.syllabus);
@@ -2332,9 +2469,659 @@ function renderHeatmap() {
   document.getElementById('hm-cur-streak').textContent = `${curStreak} Days`;
   document.getElementById('hm-max-streak').textContent = `${maxStreak} Days`;
   document.getElementById('hm-total-hrs').textContent = `${(totalMins / 60).toFixed(1)}h`;
-  document.getElementById('hm-today-mins').textContent = fmtMins(state.heatmap[td] || 0);
+  const pendDoubts = state.doubts.filter(d => d.status === 'Pending').length;
+  document.getElementById('hm-practice-summary').textContent = `${state.mocks.length} Mocks • ${state.guidely.length} Guidely • ${pendDoubts} Pending Doubts`;
 }
-function openOfflineLogModal() { document.getElementById('off-date').value = todayISO(); openModal('offline-log-modal'); }
+/* 5B. MOCK & PRACTICE CENTER (3 DEDICATED SECTIONS) */
+function switchMockSubTab(tab) {
+  state.mockSubTab = tab;
+  ['full', 'guidely', 'doubts'].forEach(k => {
+    document.getElementById(`mtab-${k}`).classList.toggle('hidden', k !== tab);
+  });
+  document.querySelectorAll('[data-mtab]').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+  if (tab === 'full') renderFullMocks();
+  if (tab === 'guidely') renderGuidelyQuizzes();
+  if (tab === 'doubts') { renderThumbs('doubt'); renderDoubts(); }
+}
+
+function renderMocks() {
+  switchMockSubTab(state.mockSubTab || 'full');
+}
+
+/* Client-Side Canvas Image Compression (max 1400px, JPEG 0.82) */
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1400;
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function getImgArr(ctx) {
+  return ctx === 'mock' ? state.tempMockImgs : (ctx === 'guidely' ? state.tempGuidelyImgs : state.tempDoubtImgs);
+}
+function renderThumbs(ctx) {
+  const arr = getImgArr(ctx);
+  const elId = ctx === 'mock' ? 'mk-thumbs' : (ctx === 'guidely' ? 'gq-thumbs' : 'db-thumbs');
+  const box = document.getElementById(elId);
+  if (!box) return;
+  let html = '';
+  for (let i = 0; i < 4; i++) {
+    if (arr[i]) {
+      html += `<div class="thumb-slot"><img src="${arr[i]}" onclick="openLightboxArray(getImgArr('${ctx}'), ${i})"><button type="button" class="thumb-rm" onclick="removeTempImg('${ctx}', ${i})">✕</button></div>`;
+    } else {
+      html += `<div class="thumb-slot">Slot ${i + 1}</div>`;
+    }
+  }
+  box.innerHTML = html;
+}
+function removeTempImg(ctx, idx) { getImgArr(ctx).splice(idx, 1); renderThumbs(ctx); }
+
+async function addImagesToCtx(files, ctx) {
+  const arr = getImgArr(ctx);
+  let added = 0;
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    if (arr.length >= 4) { showToast('Maximum 4 screenshots allowed.'); break; }
+    try {
+      const dataUrl = await compressImageFile(f);
+      arr.push(dataUrl); added++;
+    } catch {}
+  }
+  if (added) { renderThumbs(ctx); showToast(`Attached ${added} screenshot(s)!`); }
+}
+function handleFileImages(e, ctx) { addImagesToCtx(Array.from(e.target.files || []), ctx); e.target.value = ''; }
+function handleDropImages(e, ctx) {
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  addImagesToCtx(Array.from(e.dataTransfer?.files || []), ctx);
+}
+async function pasteFromClipboard(ctx) {
+  try {
+    const items = await navigator.clipboard.read();
+    const files = [];
+    for (const item of items) {
+      const imgType = item.types.find(t => t.startsWith('image/'));
+      if (imgType) files.push(await item.getType(imgType));
+    }
+    if (files.length) await addImagesToCtx(files, ctx);
+    else showToast('No image found in clipboard. Press Ctrl+V after copying a screenshot.');
+  } catch {
+    showToast('Use direct Ctrl+V on your keyboard to paste screenshots.');
+  }
+}
+
+/* Global Ctrl+V Listener for Active Mock Modal / Guidely Modal / Doubt Tab */
+document.addEventListener('paste', (e) => {
+  const items = Array.from(e.clipboardData?.items || []);
+  const imgFiles = items.filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+  if (!imgFiles.length) return;
+  if (!document.getElementById('mock-modal').classList.contains('hidden')) {
+    e.preventDefault(); addImagesToCtx(imgFiles, 'mock');
+  } else if (!document.getElementById('guidely-modal').classList.contains('hidden')) {
+    e.preventDefault(); addImagesToCtx(imgFiles, 'guidely');
+  } else if (state.view === 'growth' && state.growthTab === 'mocks' && state.mockSubTab === 'doubts') {
+    e.preventDefault(); addImagesToCtx(imgFiles, 'doubt');
+  }
+});
+
+/* Lightbox Controls */
+function openLightboxArray(urls, startIdx = 0) {
+  if (!urls || !urls.length) return;
+  state.lbImages = urls; state.lbIndex = startIdx;
+  updateLightboxView(); openModal('lightbox-modal');
+}
+async function openLightboxFromIds(ids, startIdx = 0) {
+  const urls = [];
+  for (const id of (ids || [])) {
+    const rec = await dbGet('screenshots', id);
+    if (rec?.dataUrl) urls.push(rec.dataUrl);
+  }
+  if (urls.length) openLightboxArray(urls, startIdx);
+  else showToast('Screenshot not found.');
+}
+function updateLightboxView() {
+  const img = document.getElementById('lightbox-img');
+  img.classList.remove('zoomed');
+  img.src = state.lbImages[state.lbIndex] || '';
+  document.getElementById('lb-counter').textContent = `${state.lbIndex + 1} / ${state.lbImages.length}`;
+}
+function lightboxNav(dir) {
+  if (!state.lbImages.length) return;
+  state.lbIndex = (state.lbIndex + dir + state.lbImages.length) % state.lbImages.length;
+  updateLightboxView();
+}
+function toggleLightboxZoom() { document.getElementById('lightbox-img').classList.toggle('zoomed'); }
+
+/* Gemini Vision Multimodal Helper */
+async function callGeminiVision(systemText, userText, dataUrls) {
+  const key = (localStorage.getItem(LS.apiKey) || '').trim();
+  if (!key) throw new Error('Missing Gemini API Key. Open ⚙️ Settings to save your free Google AI Studio key.');
+  const model = localStorage.getItem(LS.model) || 'gemini-2.5-flash';
+  const parts = [{ text: userText }];
+  (dataUrls || []).forEach(url => {
+    const b64 = url.split(',')[1];
+    if (b64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
+  });
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts }], systemInstruction: { parts: [{ text: systemText }] } })
+  });
+  if (!res.ok) throw new Error(`Gemini Vision Error (${res.status}). Check API key or quota.`);
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+}
+
+/* ---- SECTION 1: FULL & SECTIONAL MOCKS ---- */
+function openMockModal() {
+  state.tempMockImgs = []; state.tempMockBreakdown = [];
+  ['mk-name','mk-score','mk-perc','mk-acc','mk-rank','mk-time','mk-cor','mk-inc','mk-una','mk-s-quant','mk-s-reas','mk-s-eng','mk-s-hin','mk-s-ga','mk-s-comp','mk-insights'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('mk-max').value = 100;
+  document.getElementById('mk-date').value = todayISO();
+  renderThumbs('mock');
+  openModal('mock-modal');
+}
+
+async function autoExtractMockWithGemini() {
+  if (!state.tempMockImgs.length) { showToast('Paste or upload at least 1 screenshot first.'); return; }
+  showToast('✨ Extracting mock performance with Gemini Vision...');
+  try {
+    const sys = `You extract Indian Banking Exam mock test results from screenshots. Return ONLY valid JSON (no markdown fences) with keys:
+"mockName","mockType" ("Full Mock" or "Sectional Mock"),"examName","platform","date" (YYYY-MM-DD),"score" (number),"maxMarks" (number),"percentile" (number),"accuracy" (number),"rank" (string),"totalStudents" (string),"correct" (number),"incorrect" (number),"unattempted" (number),"timeTaken" (string),"sectionalBreakdown" (array of {"subject","score","maxMarks","accuracy","time"}),"aiInsights" (string). Use null for missing values.`;
+    const raw = await callGeminiVision(sys, 'Extract all mock test performance metrics from these screenshots.', state.tempMockImgs);
+    const d = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    if (d.mockName) document.getElementById('mk-name').value = d.mockName;
+    if (d.mockType) document.getElementById('mk-type').value = /sectional/i.test(d.mockType) ? 'Sectional Mock' : 'Full Mock';
+    if (d.examName) {
+      const sel = document.getElementById('mk-exam');
+      const opt = Array.from(sel.options).find(o => d.examName.toLowerCase().includes(o.value.toLowerCase()));
+      sel.value = opt ? opt.value : 'Other';
+    }
+    if (d.platform) {
+      const sel = document.getElementById('mk-plat');
+      const opt = Array.from(sel.options).find(o => d.platform.toLowerCase().includes(o.value.toLowerCase()));
+      sel.value = opt ? opt.value : 'Other';
+    }
+    if (d.date) document.getElementById('mk-date').value = d.date;
+    if (d.score != null) document.getElementById('mk-score').value = d.score;
+    if (d.maxMarks != null) document.getElementById('mk-max').value = d.maxMarks;
+    if (d.percentile != null) document.getElementById('mk-perc').value = d.percentile;
+    if (d.accuracy != null) document.getElementById('mk-acc').value = d.accuracy;
+    if (d.rank) document.getElementById('mk-rank').value = d.totalStudents ? `${d.rank} / ${d.totalStudents}` : d.rank;
+    if (d.timeTaken) document.getElementById('mk-time').value = d.timeTaken;
+    if (d.correct != null) document.getElementById('mk-cor').value = d.correct;
+    if (d.incorrect != null) document.getElementById('mk-inc').value = d.incorrect;
+    if (d.unattempted != null) document.getElementById('mk-una').value = d.unattempted;
+    if (d.aiInsights) document.getElementById('mk-insights').value = d.aiInsights;
+    if (Array.isArray(d.sectionalBreakdown)) {
+      state.tempMockBreakdown = d.sectionalBreakdown;
+      d.sectionalBreakdown.forEach(s => {
+        const sub = (s.subject || '').toLowerCase();
+        if (sub.includes('quant') || sub.includes('math')) document.getElementById('mk-s-quant').value = s.score ?? '';
+        else if (sub.includes('reas')) document.getElementById('mk-s-reas').value = s.score ?? '';
+        else if (sub.includes('eng')) document.getElementById('mk-s-eng').value = s.score ?? '';
+        else if (sub.includes('hin')) document.getElementById('mk-s-hin').value = s.score ?? '';
+        else if (sub.includes('ga') || sub.includes('bank') || sub.includes('general')) document.getElementById('mk-s-ga').value = s.score ?? '';
+        else if (sub.includes('comp')) document.getElementById('mk-s-comp').value = s.score ?? '';
+      });
+    }
+    showToast('✅ Auto-extracted! Review fields & click Save.');
+  } catch (err) { showToast(err.message); }
+}
+
+async function saveMockTest(e) {
+  e.preventDefault();
+  const id = 'mk-' + Date.now();
+  const imgIds = [];
+  for (let i = 0; i < state.tempMockImgs.length; i++) {
+    const sid = `${id}-img-${i}`;
+    await dbPut('screenshots', { id: sid, dataUrl: state.tempMockImgs[i] });
+    imgIds.push(sid);
+  }
+  const score = Number(document.getElementById('mk-score').value) || 0;
+  const max = Number(document.getElementById('mk-max').value) || 100;
+  const cor = Number(document.getElementById('mk-cor').value) || 0;
+  const inc = Number(document.getElementById('mk-inc').value) || 0;
+  const mock = {
+    id, name: document.getElementById('mk-name').value.trim(),
+    mockType: document.getElementById('mk-type').value,
+    examName: document.getElementById('mk-exam').value,
+    platform: document.getElementById('mk-plat').value,
+    date: document.getElementById('mk-date').value,
+    score, max, scorePct: Math.round((score / max) * 1000) / 10,
+    percentile: Number(document.getElementById('mk-perc').value) || 0,
+    accuracy: Number(document.getElementById('mk-acc').value) || 0,
+    rank: document.getElementById('mk-rank').value.trim(),
+    timeTaken: document.getElementById('mk-time').value.trim(),
+    correct: cor, incorrect: inc, unattempted: Number(document.getElementById('mk-una').value) || 0,
+    attempted: cor + inc,
+    sections: {
+      'Quantitative Aptitude': document.getElementById('mk-s-quant').value ? Number(document.getElementById('mk-s-quant').value) : null,
+      'Reasoning': document.getElementById('mk-s-reas').value ? Number(document.getElementById('mk-s-reas').value) : null,
+      'English': document.getElementById('mk-s-eng').value ? Number(document.getElementById('mk-s-eng').value) : null,
+      'Hindi': document.getElementById('mk-s-hin').value ? Number(document.getElementById('mk-s-hin').value) : null,
+      'Banking & GA': document.getElementById('mk-s-ga').value ? Number(document.getElementById('mk-s-ga').value) : null,
+      'Computer': document.getElementById('mk-s-comp').value ? Number(document.getElementById('mk-s-comp').value) : null
+    },
+    sectionalBreakdown: state.tempMockBreakdown || [],
+    aiInsights: document.getElementById('mk-insights').value.trim(),
+    imgIds
+  };
+  state.mocks.push(mock);
+  persistAll(); closeModal('mock-modal'); addXP(30, 'Logged Mock Test'); renderFullMocks();
+}
+function deleteMock(id) {
+  const m = state.mocks.find(x => x.id === id);
+  (m?.imgIds || []).forEach(sid => dbDel('screenshots', sid).catch(()=>{}));
+  state.mocks = state.mocks.filter(x => x.id !== id);
+  persistAll(); renderFullMocks();
+}
+
+function renderDualLineSVG(containerId, items, keyA, keyB, colorA, colorB, labelA, labelB) {
+  const box = document.getElementById(containerId);
+  const recent = items.slice(-12);
+  if (!recent.length) { box.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted); font-size:13px;">Log at least 1 entry to view trend chart.</div>`; return; }
+  const W = 480, H = 190, P = 28;
+  const xStep = recent.length > 1 ? (W - P * 2) / (recent.length - 1) : 0;
+  const yPos = v => H - P - ((Math.min(100, Math.max(0, v || 0)) / 100) * (H - P * 2));
+  const ptsA = recent.map((m, i) => `${P + i * xStep},${yPos(m[keyA])}`).join(' ');
+  const ptsB = recent.map((m, i) => `${P + i * xStep},${yPos(m[keyB])}`).join(' ');
+  box.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:190px;">
+      <line x1="${P}" y1="${yPos(100)}" x2="${W-P}" y2="${yPos(100)}" stroke="rgba(148,163,184,0.2)"/>
+      <line x1="${P}" y1="${yPos(50)}" x2="${W-P}" y2="${yPos(50)}" stroke="rgba(148,163,184,0.2)" stroke-dasharray="4"/>
+      <line x1="${P}" y1="${yPos(0)}" x2="${W-P}" y2="${yPos(0)}" stroke="rgba(148,163,184,0.3)"/>
+      ${recent.length > 1 ? `<polyline fill="none" stroke="${colorA}" stroke-width="3" points="${ptsA}"/>` : ''}
+      ${recent.length > 1 ? `<polyline fill="none" stroke="${colorB}" stroke-width="2.5" stroke-dasharray="5,3" points="${ptsB}"/>` : ''}
+      ${recent.map((m, i) => `
+        <circle cx="${P + i * xStep}" cy="${yPos(m[keyA])}" r="4.5" fill="${colorA}"><title>${esc(m.name || m.title)}: ${labelA} ${m[keyA]}%</title></circle>
+        <circle cx="${P + i * xStep}" cy="${yPos(m[keyB])}" r="4" fill="${colorB}"><title>${esc(m.name || m.title)}: ${labelB} ${m[keyB]}%</title></circle>
+        <text x="${P + i * xStep}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#94a3b8">#${i+1}</text>
+      `).join('')}
+    </svg>`;
+}
+
+function renderFullMocks() {
+  const ft = document.getElementById('fm-f-type').value;
+  const fe = document.getElementById('fm-f-exam').value;
+  const fp = document.getElementById('fm-f-plat').value;
+  const list = state.mocks.filter(m =>
+    (ft === 'All' || (m.mockType || 'Full Mock') === ft) &&
+    (fe === 'All' || m.examName === fe) &&
+    (fp === 'All' || m.platform === fp)
+  );
+  const n = list.length;
+  const avgScore = n ? (list.reduce((s,m)=>s+(m.scorePct||0),0)/n).toFixed(1) : '0.0';
+  const avgPerc = n ? (list.reduce((s,m)=>s+(m.percentile||0),0)/n).toFixed(1) : '0.0';
+  const avgAcc = n ? (list.reduce((s,m)=>s+(m.accuracy||0),0)/n).toFixed(1) : '0.0';
+  const bestPerc = n ? Math.max(...list.map(m=>m.percentile||0)).toFixed(1) : '0.0';
+  const totAtt = list.reduce((s,m)=>s+(m.attempted||0),0);
+
+  document.getElementById('fm-kpis').innerHTML = `
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Total Mocks</div><div style="font-size:22px;font-weight:800;">${n}</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Avg Score %</div><div style="font-size:22px;font-weight:800;color:#10b981;">${avgScore}%</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Avg Percentile</div><div style="font-size:22px;font-weight:800;color:#6366f1;">${avgPerc}%</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Avg Accuracy</div><div style="font-size:22px;font-weight:800;color:#f59e0b;">${avgAcc}%</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Best Percentile</div><div style="font-size:22px;font-weight:800;color:#0ea5e9;">${bestPerc}%</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Total Qs Attempted</div><div style="font-size:22px;font-weight:800;">${totAtt}</div></div>`;
+
+  renderDualLineSVG('fm-trend-chart', list, 'scorePct', 'percentile', '#10b981', '#6366f1', 'Score', 'Percentile');
+
+  const subs = ['Quantitative Aptitude','Reasoning','English','Hindi','Banking & GA','Computer'];
+  document.getElementById('fm-subject-bars').innerHTML = subs.map(s => {
+    const vals = list.map(m => m.sections?.[s]).filter(v => v !== null && v !== undefined);
+    const avg = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : null;
+    const pct = avg !== null ? Math.min(100, Math.round((Number(avg)/35)*100)) : 0;
+    return `<div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px;"><span>${s}</span><span>${avg !== null ? avg + ' avg marks' : 'No data'}</span></div><div class="pbar"><div class="pbar-fill" style="width:${pct}%;"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('fm-history-list').innerHTML = list.length ? list.slice().reverse().map(m => `
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+            <span class="badge b-note">${esc(m.mockType || 'Full Mock')}</span>
+            <span class="badge b-html">${esc(m.examName || 'Exam')}</span>
+            <span class="badge b-slate">${esc(m.platform)} • ${m.date}</span>
+          </div>
+          <h3 style="font-size:16px;">${esc(m.name)}</h3>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          ${m.imgIds?.length ? `<button class="btn btn-xs btn-soft" onclick='openLightboxFromIds(${JSON.stringify(m.imgIds)},0)'>🖼️ ${m.imgIds.length} Screenshot(s)</button>` : ''}
+          <button class="btn btn-xs btn-danger" onclick="deleteMock('${m.id}')">🗑️</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:13px; font-weight:700;">
+        <span style="color:#10b981;">Score: ${m.score}/${m.max} (${m.scorePct}%)</span>
+        <span style="color:#6366f1;">Percentile: ${m.percentile}%</span>
+        <span style="color:#f59e0b;">Accuracy: ${m.accuracy}%</span>
+        ${m.rank ? `<span>Rank: ${esc(m.rank)}</span>` : ''}
+        ${m.timeTaken ? `<span>Time: ${esc(m.timeTaken)}</span>` : ''}
+      </div>
+      ${m.aiInsights ? `<div style="font-size:12.5px; padding:9px 12px; border-radius:10px; background:rgba(99,102,241,0.09); border-left:3px solid #6366f1;"><strong>AI Insights:</strong> ${esc(m.aiInsights)}</div>` : ''}
+      ${m.sectionalBreakdown?.length ? `<details style="font-size:12px;"><summary style="cursor:pointer; font-weight:700; color:var(--text-muted);">View Sectional Breakdown</summary><div style="margin-top:8px; overflow-x:auto;"><table style="width:100%; border-collapse:collapse;">${m.sectionalBreakdown.map(s=>`<tr style="border-bottom:1px solid var(--border);"><td style="padding:5px;">${esc(s.subject)}</td><td style="padding:5px;">${s.score ?? '-'}/${s.maxMarks ?? '-'}</td><td style="padding:5px;">Acc: ${s.accuracy ?? '-'}%</td><td style="padding:5px;">${esc(s.time || '')}</td></tr>`).join('')}</table></div></details>` : ''}
+    </div>`).join('') : `<div class="card" style="text-align:center; padding:36px; color:var(--text-muted);">No Full or Sectional mocks logged yet. Click "+ Log Mock / Paste Screenshots" to begin.</div>`;
+}
+
+/* ---- SECTION 2: GUIDELY PDF QUIZ (INDEPENDENT TRACKER) ---- */
+function openGuidelyModal() {
+  state.tempGuidelyImgs = [];
+  ['gq-title','gq-day','gq-score','gq-totalq','gq-cor','gq-inc','gq-skip','gq-acc','gq-perc','gq-time','gq-speed','gq-weak'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('gq-max').value = 40;
+  document.getElementById('gq-date').value = todayISO();
+  renderThumbs('guidely');
+  openModal('guidely-modal');
+}
+
+async function autoExtractGuidelyWithGemini() {
+  if (!state.tempGuidelyImgs.length) { showToast('Paste or upload at least 1 Guidely screenshot first.'); return; }
+  showToast('✨ Extracting Guidely PDF Quiz details with Gemini Vision...');
+  try {
+    const sys = `You extract Guidely Bundle PDF Quiz results from screenshots. Return ONLY valid JSON (no markdown fences) with keys:
+"quizTitle","bundleDay","level" ("Prelims" or "Mains"),"subject","date" (YYYY-MM-DD),"score" (number),"maxMarks" (number),"totalQuestions" (number),"correct" (number),"incorrect" (number),"skipped" (number),"accuracy" (number),"percentile" (number),"timeTaken" (string),"avgTimePerQ" (number in seconds),"weakTopics" (string).`;
+    const raw = await callGeminiVision(sys, 'Extract all Guidely PDF Quiz details from these screenshots.', state.tempGuidelyImgs);
+    const d = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    if (d.quizTitle) document.getElementById('gq-title').value = d.quizTitle;
+    if (d.bundleDay) document.getElementById('gq-day').value = d.bundleDay;
+    if (d.level) document.getElementById('gq-level').value = /mains/i.test(d.level) ? 'Mains' : 'Prelims';
+    if (d.subject) {
+      const sel = document.getElementById('gq-sub');
+      const opt = Array.from(sel.options).find(o => d.subject.toLowerCase().includes(o.value.toLowerCase().split(' ')[0]));
+      sel.value = opt ? opt.value : 'Mixed';
+    }
+    if (d.date) document.getElementById('gq-date').value = d.date;
+    if (d.score != null) document.getElementById('gq-score').value = d.score;
+    if (d.maxMarks != null) document.getElementById('gq-max').value = d.maxMarks;
+    if (d.totalQuestions != null) document.getElementById('gq-totalq').value = d.totalQuestions;
+    if (d.correct != null) document.getElementById('gq-cor').value = d.correct;
+    if (d.incorrect != null) document.getElementById('gq-inc').value = d.incorrect;
+    if (d.skipped != null) document.getElementById('gq-skip').value = d.skipped;
+    if (d.accuracy != null) document.getElementById('gq-acc').value = d.accuracy;
+    if (d.percentile != null) document.getElementById('gq-perc').value = d.percentile;
+    if (d.timeTaken) document.getElementById('gq-time').value = d.timeTaken;
+    if (d.avgTimePerQ != null) document.getElementById('gq-speed').value = d.avgTimePerQ;
+    if (d.weakTopics) document.getElementById('gq-weak').value = d.weakTopics;
+    showToast('✅ Guidely quiz extracted! Review & save.');
+  } catch (err) { showToast(err.message); }
+}
+
+async function saveGuidelyQuiz(e) {
+  e.preventDefault();
+  const id = 'gq-' + Date.now();
+  const imgIds = [];
+  for (let i = 0; i < state.tempGuidelyImgs.length; i++) {
+    const sid = `${id}-img-${i}`;
+    await dbPut('screenshots', { id: sid, dataUrl: state.tempGuidelyImgs[i] });
+    imgIds.push(sid);
+  }
+  const score = Number(document.getElementById('gq-score').value) || 0;
+  const max = Number(document.getElementById('gq-max').value) || 40;
+  const quiz = {
+    id, title: document.getElementById('gq-title').value.trim(),
+    bundleDay: document.getElementById('gq-day').value.trim(),
+    level: document.getElementById('gq-level').value,
+    subject: document.getElementById('gq-sub').value,
+    date: document.getElementById('gq-date').value,
+    score, max, scorePct: Math.round((score / max) * 1000) / 10,
+    totalQuestions: Number(document.getElementById('gq-totalq').value) || 0,
+    correct: Number(document.getElementById('gq-cor').value) || 0,
+    incorrect: Number(document.getElementById('gq-inc').value) || 0,
+    skipped: Number(document.getElementById('gq-skip').value) || 0,
+    accuracy: Number(document.getElementById('gq-acc').value) || 0,
+    percentile: Number(document.getElementById('gq-perc').value) || 0,
+    timeTaken: document.getElementById('gq-time').value.trim(),
+    avgTimePerQ: Number(document.getElementById('gq-speed').value) || 0,
+    weakTopics: document.getElementById('gq-weak').value.trim(),
+    imgIds
+  };
+  state.guidely.push(quiz);
+  persistAll(); closeModal('guidely-modal'); addXP(25, 'Logged Guidely PDF Quiz'); renderGuidelyQuizzes();
+}
+function deleteGuidelyQuiz(id) {
+  const q = state.guidely.find(x => x.id === id);
+  (q?.imgIds || []).forEach(sid => dbDel('screenshots', sid).catch(()=>{}));
+  state.guidely = state.guidely.filter(x => x.id !== id);
+  persistAll(); renderGuidelyQuizzes();
+}
+
+function renderGuidelyQuizzes() {
+  const fl = document.getElementById('gq-f-level').value;
+  const fs = document.getElementById('gq-f-sub').value;
+  const q = (document.getElementById('gq-f-search').value || '').toLowerCase().trim();
+  const list = state.guidely.filter(g =>
+    (fl === 'All' || g.level === fl) &&
+    (fs === 'All' || g.subject === fs) &&
+    (!q || g.title.toLowerCase().includes(q) || (g.bundleDay||'').toLowerCase().includes(q))
+  );
+  const n = list.length;
+  const avgScore = n ? (list.reduce((s,g)=>s+(g.scorePct||0),0)/n).toFixed(1) : '0.0';
+  const avgAcc = n ? (list.reduce((s,g)=>s+(g.accuracy||0),0)/n).toFixed(1) : '0.0';
+  const speedList = list.filter(g => g.avgTimePerQ > 0);
+  const avgSpd = speedList.length ? (speedList.reduce((s,g)=>s+g.avgTimePerQ,0)/speedList.length).toFixed(1) : '0.0';
+  const totQ = list.reduce((s,g)=>s+(g.totalQuestions||0),0);
+  const bestAcc = n ? Math.max(...list.map(g=>g.accuracy||0)).toFixed(1) : '0.0';
+
+  document.getElementById('gq-kpis').innerHTML = `
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Quizzes Solved</div><div style="font-size:22px;font-weight:800;">${n}</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Avg Score %</div><div style="font-size:22px;font-weight:800;color:#0ea5e9;">${avgScore}%</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Avg Accuracy %</div><div style="font-size:22px;font-weight:800;color:#f59e0b;">${avgAcc}%</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Avg Speed</div><div style="font-size:22px;font-weight:800;color:#6366f1;">${avgSpd}s/Q</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Questions Practiced</div><div style="font-size:22px;font-weight:800;">${totQ}</div></div>
+    <div class="card"><div style="font-size:11.5px;color:var(--text-muted);">Best Accuracy</div><div style="font-size:22px;font-weight:800;color:#10b981;">${bestAcc}%</div></div>`;
+
+  renderDualLineSVG('gq-trend-chart', list, 'scorePct', 'accuracy', '#0ea5e9', '#f59e0b', 'Score', 'Accuracy');
+
+  const subs = ['Quantitative Aptitude','Reasoning','English','Hindi','Banking & GA','Computer','Mixed'];
+  document.getElementById('gq-subject-bars').innerHTML = subs.map(s => {
+    const subItems = list.filter(g => g.subject === s);
+    const avg = subItems.length ? (subItems.reduce((a,b)=>a+(b.accuracy||0),0)/subItems.length).toFixed(1) : null;
+    const qs = subItems.reduce((a,b)=>a+(b.totalQuestions||0),0);
+    return `<div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px;"><span>${s}</span><span>${avg !== null ? `${avg}% Acc (${qs} Qs)` : 'No data'}</span></div><div class="pbar"><div class="pbar-fill" style="width:${avg || 0}%;"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('gq-history-list').innerHTML = list.length ? list.slice().reverse().map(g => `
+    <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+            <span class="badge b-link">${esc(g.level)}</span>
+            <span class="badge b-gold">${esc(g.subject)}</span>
+            <span class="badge b-slate">${esc(g.bundleDay || '')} • ${g.date}</span>
+          </div>
+          <h3 style="font-size:15.5px;">${esc(g.title)}</h3>
+        </div>
+        <div style="display:flex; gap:8px;">
+          ${g.imgIds?.length ? `<button class="btn btn-xs btn-soft" onclick='openLightboxFromIds(${JSON.stringify(g.imgIds)},0)'>🖼️ ${g.imgIds.length} Screenshot(s)</button>` : ''}
+          <button class="btn btn-xs btn-danger" onclick="deleteGuidelyQuiz('${g.id}')">🗑️</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; font-weight:700;">
+        <span style="color:#0ea5e9;">Score: ${g.score}/${g.max} (${g.scorePct}%)</span>
+        <span style="color:#f59e0b;">Accuracy: ${g.accuracy}%</span>
+        <span>C/W/S: ${g.correct}/${g.incorrect}/${g.skipped}</span>
+        ${g.timeTaken ? `<span>Time: ${esc(g.timeTaken)}</span>` : ''}
+        ${g.avgTimePerQ ? `<span>Speed: ${g.avgTimePerQ}s/Q</span>` : ''}
+      </div>
+      ${g.weakTopics ? `<div style="font-size:12px; color:var(--text-muted);"><strong>Weak Topics:</strong> ${esc(g.weakTopics)}</div>` : ''}
+    </div>`).join('') : `<div class="card" style="text-align:center; padding:36px; color:var(--text-muted);">No Guidely PDF Quizzes logged yet.</div>`;
+}
+
+/* ---- SECTION 3: DOUBT QUESTIONS SCREENSHOT VAULT ---- */
+function resetDoubtForm() {
+  state.tempDoubtImgs = [];
+  document.getElementById('db-edit-id').value = '';
+  document.getElementById('db-title').value = '';
+  document.getElementById('db-notes').value = '';
+  document.getElementById('db-status').value = 'Pending';
+  document.getElementById('db-save-btn').textContent = 'Save Doubt';
+  renderThumbs('doubt');
+}
+
+async function solveDoubtCaptureWithGemini() {
+  if (!state.tempDoubtImgs.length) { showToast('Paste or upload a doubt question screenshot first.'); return; }
+  showToast('✨ Solving doubt with Gemini Vision...');
+  try {
+    const sys = `You are a top Indian Banking Exam mentor. Solve the question in the screenshot(s) using the fastest exam shortcut (ratio, multiplier, or elimination). Also suggest a short topic title on the first line as "Topic: ...".`;
+    const ans = await callGeminiVision(sys, 'Solve and explain this banking exam doubt question clearly.', state.tempDoubtImgs);
+    const topicMatch = ans.match(/^Topic:\s*(.+)/i);
+    if (topicMatch && !document.getElementById('db-title').value.trim()) {
+      document.getElementById('db-title').value = topicMatch[1].trim();
+    }
+    document.getElementById('db-notes').value = ans;
+    showToast('✅ Solution generated! Review & click Save Doubt.');
+  } catch (err) { showToast(err.message); }
+}
+
+async function solveSavedDoubtWithGemini(id) {
+  const d = state.doubts.find(x => x.id === id); if (!d) return;
+  const urls = [];
+  for (const sid of (d.imgIds || [])) { const r = await dbGet('screenshots', sid); if (r?.dataUrl) urls.push(r.dataUrl); }
+  if (!urls.length) { showToast('No screenshot attached to this doubt.'); return; }
+  showToast('✨ Solving doubt with Gemini Vision...');
+  try {
+    const sys = `You are a top Indian Banking Exam mentor. Provide a crisp, exam-friendly shortcut solution for the question in the screenshot(s).`;
+    const ans = await callGeminiVision(sys, `Solve this ${d.subject} doubt (${d.title}):`, urls);
+    d.notes = d.notes ? `${d.notes}\n\n--- Gemini AI Solution ---\n${ans}` : ans;
+    d.status = 'Solved';
+    persistAll(); renderDoubts(); addXP(15, 'Solved Doubt with Gemini');
+  } catch (err) { showToast(err.message); }
+}
+
+async function saveDoubt(e) {
+  e.preventDefault();
+  const editId = document.getElementById('db-edit-id').value;
+  const id = editId || 'db-' + Date.now();
+  const ex = editId ? state.doubts.find(x => x.id === editId) : null;
+  let imgIds = ex?.imgIds || [];
+  if (state.tempDoubtImgs.length) {
+    imgIds = [];
+    for (let i = 0; i < state.tempDoubtImgs.length; i++) {
+      const sid = `${id}-img-${i}`;
+      await dbPut('screenshots', { id: sid, dataUrl: state.tempDoubtImgs[i] });
+      imgIds.push(sid);
+    }
+  }
+  const item = {
+    id, title: document.getElementById('db-title').value.trim(),
+    subject: document.getElementById('db-sub').value,
+    source: document.getElementById('db-src').value,
+    status: document.getElementById('db-status').value,
+    notes: document.getElementById('db-notes').value.trim(),
+    imgIds, createdAt: ex?.createdAt || todayISO()
+  };
+  if (editId) state.doubts = state.doubts.map(x => x.id === editId ? item : x);
+  else { state.doubts.unshift(item); addXP(10, 'Captured Doubt'); }
+  persistAll(); resetDoubtForm(); renderDoubts(); updateBadges();
+}
+
+function cycleDoubtStatus(id) {
+  const d = state.doubts.find(x => x.id === id); if (!d) return;
+  const ord = ['Pending', 'Solved', 'Revise'];
+  d.status = ord[(ord.indexOf(d.status) + 1) % ord.length];
+  if (d.status === 'Solved') addXP(10, 'Doubt Solved');
+  persistAll(); renderDoubts(); updateBadges();
+}
+function editDoubt(id) {
+  const d = state.doubts.find(x => x.id === id); if (!d) return;
+  document.getElementById('db-edit-id').value = d.id;
+  document.getElementById('db-title').value = d.title;
+  document.getElementById('db-sub').value = d.subject;
+  document.getElementById('db-src').value = d.source;
+  document.getElementById('db-status').value = d.status;
+  document.getElementById('db-notes').value = d.notes || '';
+  document.getElementById('db-save-btn').textContent = 'Update Doubt';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteDoubt(id) {
+  const d = state.doubts.find(x => x.id === id);
+  (d?.imgIds || []).forEach(sid => dbDel('screenshots', sid).catch(()=>{}));
+  state.doubts = state.doubts.filter(x => x.id !== id);
+  persistAll(); renderDoubts(); updateBadges();
+}
+async function sendDoubtToMistake(id) {
+  const d = state.doubts.find(x => x.id === id); if (!d) return;
+  const mid = 'ms-' + Date.now();
+  let hasImg = false;
+  if (d.imgIds?.length) {
+    const rec = await dbGet('screenshots', d.imgIds[0]);
+    if (rec?.dataUrl) { await dbPut('mistakeImgs', { id: mid, dataUrl: rec.dataUrl }); hasImg = true; }
+  }
+  state.mistakes.unshift({
+    id: mid, subject: d.subject, topic: d.title, type: 'Concept Gap',
+    question: `From ${d.source} Doubt Vault`, rule: d.notes || 'Review attached screenshot',
+    hasImg, stage: 0, mastered: false, loggedDate: todayISO(), nextReview: addDaysISO(todayISO(), 1)
+  });
+  persistAll(); updateBadges(); showToast('Sent to Mistake Notebook (+1d Spaced Repetition)!');
+}
+
+async function renderDoubts() {
+  const fs = document.getElementById('db-f-status').value;
+  const fsub = document.getElementById('db-f-sub').value;
+  const fsrc = document.getElementById('db-f-src').value;
+  const q = (document.getElementById('db-f-search').value || '').toLowerCase().trim();
+
+  const total = state.doubts.length;
+  const pend = state.doubts.filter(d => d.status === 'Pending').length;
+  const solv = state.doubts.filter(d => d.status === 'Solved').length;
+  document.getElementById('db-summary').textContent = `${total} Total • ${pend} Pending • ${solv} Solved`;
+  document.getElementById('doubt-pending-badge').textContent = pend;
+
+  const list = state.doubts.filter(d =>
+    (fs === 'All' || d.status === fs) &&
+    (fsub === 'All' || d.subject === fsub) &&
+    (fsrc === 'All' || d.source === fsrc) &&
+    (!q || d.title.toLowerCase().includes(q) || (d.notes||'').toLowerCase().includes(q))
+  );
+  const grid = document.getElementById('db-grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:36px; color:var(--text-muted);">No doubts found. Press Ctrl+V above to capture your first doubt screenshot.</div>`;
+    return;
+  }
+  const previews = {};
+  for (const d of list) {
+    if (d.imgIds?.length) { const r = await dbGet('screenshots', d.imgIds[0]); if (r?.dataUrl) previews[d.id] = r.dataUrl; }
+  }
+  grid.innerHTML = list.map(d => `
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <span class="badge b-html">${esc(d.subject)}</span>
+          <span class="badge b-slate">${esc(d.source)}</span>
+        </div>
+        <button class="badge ${d.status==='Solved'?'b-note':(d.status==='Pending'?'b-pdf':'b-gold')}" onclick="cycleDoubtStatus('${d.id}')" title="Click to toggle status">${esc(d.status)}</button>
+      </div>
+      <h3 style="font-size:15px;">${esc(d.title)}</h3>
+      ${previews[d.id] ? `<div style="position:relative; border-radius:10px; overflow:hidden; max-height:190px; cursor:zoom-in; border:1px solid var(--border);" onclick='openLightboxFromIds(${JSON.stringify(d.imgIds)},0)'><img src="${previews[d.id]}" style="width:100%; height:100%; object-fit:cover;"><span class="badge" style="position:absolute; bottom:6px; right:6px; background:rgba(15,23,42,0.8); color:#fff;">${d.imgIds.length} img</span></div>` : ''}
+      ${d.notes ? `<div style="font-size:12.5px; white-space:pre-line; max-height:110px; overflow-y:auto; padding:8px; border-radius:8px; background:var(--surface-2);">${esc(d.notes)}</div>` : ''}
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn-ai btn-xs" onclick="solveSavedDoubtWithGemini('${d.id}')">✨ Solve</button>
+          <button class="btn btn-xs btn-soft" onclick="sendDoubtToMistake('${d.id}')">🧠 To Mistakes</button>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-xs btn-soft" onclick="editDoubt('${d.id}')">✏️</button>
+          <button class="btn btn-xs btn-danger" onclick="deleteDoubt('${d.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
 function saveOfflineStudy(e) {
   e.preventDefault();
   const d = document.getElementById('off-date').value, m = Number(document.getElementById('off-mins').value) || 0;
@@ -2784,8 +3571,8 @@ async function exportFullBackup() {
     app: 'NEXT BANKER', exportedAt: new Date().toISOString(),
     materials: state.materials, vault: state.vault, flashcards: state.flashcards,
     tasks: state.tasks, projects: state.projects, focusLogs: state.focusLogs,
-    heatmap: state.heatmap, mocks: state.mocks, mistakes: state.mistakes,
-    exams: state.exams, syllabus: state.syllabus, xp: state.xp, vaultTests
+    heatmap: state.heatmap, mocks: state.mocks, guidely: state.guidely, doubts: state.doubts,
+    mistakes: state.mistakes, exams: state.exams, syllabus: state.syllabus, xp: state.xp, vaultTests
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = `next-banker-backup-${todayISO()}.json`; a.click();
@@ -2797,7 +3584,7 @@ function importFullBackup(e) {
   r.onload = async ev => {
     try {
       const d = JSON.parse(ev.target.result);
-      ['materials','vault','flashcards','tasks','projects','focusLogs','heatmap','mocks','mistakes','exams','syllabus','xp'].forEach(k => {
+      ['materials','vault','flashcards','tasks','projects','focusLogs','heatmap','mocks','guidely','doubts','mistakes','exams','syllabus','xp'].forEach(k => {
         if (d[k] !== undefined) state[k] = d[k];
       });
       if (Array.isArray(d.vaultTests)) { for (const vt of d.vaultTests) if (vt.slot && vt.htmlCode) await dbPut('vaultTests', vt); }
@@ -2822,6 +3609,9 @@ function updateBadges() {
   document.getElementById('nav-todo-badge').textContent = pendingToday;
   const dueMistakes = state.mistakes.filter(m => !m.mastered && m.nextReview <= todayISO()).length;
   document.getElementById('mistake-due-badge').textContent = dueMistakes;
+  const pendDoubts = state.doubts.filter(d => d.status === 'Pending').length;
+  const dbBadge = document.getElementById('doubt-pending-badge');
+  if (dbBadge) dbBadge.textContent = pendDoubts;
 }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
