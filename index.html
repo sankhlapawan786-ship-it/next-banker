@@ -654,6 +654,39 @@
       <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Total Focus Hours</div><div id="hm-total-hrs" style="font-size:26px; font-weight:800; color:#6366f1; margin-top:4px;">0.0h</div></div>
       <div class="card"><div style="font-size:12px; color:var(--text-muted); font-weight:600;">Practice Summary</div><div id="hm-practice-summary" style="font-size:13px; font-weight:700; color:var(--text); margin-top:6px;">0 Mocks • 0 Guidely • 0 Doubts</div></div>
     </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h3 style="font-size:16px;">🔥 16-Week Study Consistency Heatmap</h3>
+          <p id="hm-hover-info" style="font-size:12px; color:var(--text-muted); margin-top:2px;">Hover over any square to inspect daily study minutes.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openOfflineLogModal()">+ Log Offline Study</button>
+      </div>
+      <div id="heatmap-grid" class="heatmap-grid"></div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); justify-content:flex-end;">
+        <span>Less</span>
+        <span class="hm-cell"></span><span class="hm-cell hm-l1"></span><span class="hm-cell hm-l2"></span><span class="hm-cell hm-l3"></span><span class="hm-cell hm-l4"></span>
+        <span>More</span>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Current Banking Rank</div>
+          <h3 id="rank-title" style="font-size:22px; color:#10b981; margin-top:2px;">Aspirant</h3>
+        </div>
+        <div style="text-align:right;">
+          <div id="rank-xp-big" style="font-size:22px; font-weight:800; color:#f59e0b;">0 XP</div>
+          <div id="rank-next-text" style="font-size:12px; color:var(--text-muted);">300 XP needed to reach Bank Clerk</div>
+        </div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" id="rank-pbar" style="width:0%"></div></div>
+      <div id="rank-ladder" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+  </section>
+
   <!-- 5B: MOCK & PRACTICE CENTER (3 DEDICATED SECTIONS) -->
   <section id="gtab-mocks" class="hidden" style="display:flex; flex-direction:column; gap:18px;">
     <div class="sub-tab-bar" id="mock-sub-tabs">
@@ -782,38 +815,6 @@
     </div>
   </section>
 
-  <!-- 5B: MOCK TEST SCORE & ACCURACY TRACKER -->
-  <section id="gtab-mocks" class="hidden" style="display:flex; flex-direction:column; gap:18px;">
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-      <div style="display:flex; gap:6px;">
-        <button class="pill active" id="mf-all" onclick="setMockFilter('All')">All Mocks</button>
-        <button class="pill" id="mf-pre" onclick="setMockFilter('Prelims')">Prelims</button>
-        <button class="pill" id="mf-mains" onclick="setMockFilter('Mains')">Mains</button>
-      </div>
-      <button class="btn btn-primary" onclick="openMockModal()">+ Log Mock Test</button>
-    </div>
-
-    <div class="grid-4" id="mock-kpis"></div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3 style="font-size:15.5px; margin-bottom:4px;">📈 Score % &amp; Percentile Trend</h3>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;"><span style="color:#10b981; font-weight:700;">● Score %</span> &nbsp; <span style="color:#6366f1; font-weight:700;">● Percentile %</span></p>
-        <div id="mock-svg-chart" style="width:100%; overflow-x:auto;"></div>
-      </div>
-      <div class="card">
-        <h3 style="font-size:15.5px; margin-bottom:4px;">🎯 Section-Wise Average Performance</h3>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Highlights your strongest and weakest sections across logged mocks.</p>
-        <div id="mock-section-bars" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </div>
-
-    <div class="card" style="overflow-x:auto;">
-      <h3 style="font-size:15.5px; margin-bottom:12px;">📋 Mock History</h3>
-      <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;" id="mock-table"></table>
-    </div>
-  </section>
-
   <!-- 5C: MISTAKE NOTEBOOK + SPACED REPETITION -->
   <section id="gtab-mistakes" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
     <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -933,6 +934,241 @@
             <option value="rain" style="color:#000;">Rain</option>
             <option value="wind" style="color:#000;">Wind</option>
             <option value="brown" style="color:#000;">Brown Noise</option>
+            <option value="white" style="color:#000;">White Noise</option>
+            <option value="tick" style="color:#000;">Clock Tick</option>
+          </select>
+          <input id="noise-vol" type="range" min="0.05" max="1" step="0.05" value="0.3" style="width:65px;" oninput="setNoiseVolume(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Focus Info Column -->
+    <div style="width:310px; max-width:100%; display:flex; flex-direction:column; gap:14px;">
+      <div class="glass-panel">
+        <div style="font-size:11.5px; color:#94a3b8; font-weight:700;">Focus Time of Today</div>
+        <div id="fp-today-time" style="font-size:28px; font-weight:800; color:#f87171; margin-top:4px;">0m</div>
+      </div>
+      <div class="glass-panel" style="flex:1; display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;">
+        <div style="font-size:12px; font-weight:700; color:#e2e8f0;">Today's Tasks</div>
+        <div id="fp-today-tasks" style="display:flex; flex-direction:column; gap:6px; font-size:12px;"></div>
+      </div>
+      <div class="glass-panel" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; font-weight:700; color:#e2e8f0;">Today's Focus Time Records</div>
+        <div style="position:relative; height:10px; border-radius:999px; background:rgba(255,255,255,0.12); overflow:hidden;" id="fp-timeline"></div>
+        <div id="fp-records" style="font-size:11.5px; color:#cbd5e1; max-height:110px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 60s Break Reset Guided Breathing Overlay -->
+  <div id="breathing-overlay" class="hidden" style="position:absolute; inset:0; z-index:10; background:rgba(7,11,20,0.92); backdrop-filter:blur(10px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:20px; text-align:center;">
+    <h2 style="font-size:22px; color:#6ee7b7;">🌬️ 60-Second Break Reset</h2>
+    <div class="breathe-circle">
+      <div id="breathe-sec" style="font-size:32px; font-weight:800; color:#fff;">60s</div>
+    </div>
+    <div id="breathe-cue" style="font-size:18px; font-weight:600; color:#e2e8f0;">Inhale Slowly...</div>
+    <button class="btn btn-soft" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);" onclick="toggleGuidedBreathing()">Close Break Reset</button>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- 1. Add / Edit Study Material Modal -->
+<div id="material-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:720px;">
+    <div class="modal-hdr">
+      <h3 id="mat-modal-title">Add Study Material</h3>
+      <button onclick="closeModal('material-modal')" style="color:#fff; font-size:18px;">✕</button>
+    </div>
+    <form class="modal-body" onsubmit="saveMaterial(event)">
+      <input type="hidden" id="mat-edit-id">
+      <div class="pill-row">
+        <button type="button" class="pill active" data-mt="note" onclick="switchMatTab('note')">📝 Rich Note</button>
+        <button type="button" class="pill" data-mt="pdf" onclick="switchMatTab('pdf')">📕 Upload PDF</button>
+        <button type="button" class="pill" data-mt="html" onclick="switchMatTab('html')">💻 HTML File</button>
+        <button type="button" class="pill" data-mt="link" onclick="switchMatTab('link')">🔗 Web Link</button>
+      </div>
+      <div>
+        <label class="label">Title *</label>
+        <input id="mat-title" class="input" required placeholder="e.g., Ratio & Proportion Shortcut Sheet">
+      </div>
+      <div class="grid-3">
+        <div><label class="label">Subject</label><select id="mat-subject" class="select"></select></div>
+        <div><label class="label">Status</label><select id="mat-status" class="select"><option>To Read</option><option>Revising</option><option>Mastered</option></select></div>
+        <div><label class="label">Tags (comma separated)</label><input id="mat-tags" class="input" placeholder="Prelims, High Yield"></div>
+      </div>
+
+      <!-- Note Pane -->
+      <div id="mp-note" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('heading')">H3 Heading</button>
+          <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('bold')"><strong>Bold</strong></button>
+          <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('highlight')">Highlight</button>
+          <button type="button" class="btn btn-xs btn-soft" onclick="fmtNote('list')">• Bullet</button>
+        </div>
+        <textarea id="mat-content" class="textarea" rows="8" placeholder="Write your banking exam notes, formulas, or shortcuts here..."></textarea>
+      </div>
+
+      <!-- PDF Pane -->
+      <div id="mp-pdf" class="hidden" style="padding:18px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
+        <input type="file" id="mat-pdf-file" accept=".pdf,application/pdf" class="hidden" onchange="onPdfSelected(event)">
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('mat-pdf-file').click()">📕 Choose PDF File</button>
+        <p id="mat-pdf-status" style="font-size:12px; color:var(--text-muted); margin-top:8px;">Stored offline in IndexedDB (NextBankerVaultDB).</p>
+      </div>
+
+      <!-- HTML Pane -->
+      <div id="mp-html" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="padding:14px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
+          <input type="file" id="mat-html-file" accept=".html,.htm" class="hidden" onchange="onMatHtmlSelected(event)">
+          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('mat-html-file').click()">💻 Upload .html File</button>
+          <p id="mat-html-status" style="font-size:12px; color:var(--text-muted); margin-top:6px;">Or paste HTML below</p>
+        </div>
+        <textarea id="mat-html-code" class="textarea" rows="5" style="font-family:monospace; font-size:12px;" placeholder="Paste standalone <!DOCTYPE html>... code"></textarea>
+      </div>
+
+      <!-- Link Pane -->
+      <div id="mp-link" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div><label class="label">Resource URL *</label><input id="mat-url" type="url" class="input" placeholder="https://..."></div>
+        <div><label class="label">Short Description</label><textarea id="mat-link-desc" class="textarea" rows="3" placeholder="What is this link about?"></textarea></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('material-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Material</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 2. Distraction-Free Note Reader -->
+<div id="reader-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:780px;">
+    <div class="modal-hdr">
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge b-note" id="rd-sub">Subject</span>
+        <span class="badge b-slate" id="rd-status">Status</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn-ai btn-xs" onclick="openGeminiForReader()">✨ Edit with Gemini</button>
+        <button class="btn btn-xs" style="background:#f59e0b; color:#0f172a;" onclick="if(state.readerId) launchRapidQuiz(state.readerId)">⚡ 5-MCQ Quiz</button>
+        <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="copyReaderText()">📋 Copy</button>
+        <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="window.print()">🖨️ Print</button>
+        <button onclick="closeModal('reader-modal')" style="color:#fff; font-size:18px; margin-left:4px;">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="reader-print-area">
+      <h2 id="rd-title" style="font-size:22px; line-height:1.3;"></h2>
+      <div id="rd-tags" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      <div id="rd-body" class="note-body" style="padding-top:8px; border-top:1px solid var(--border);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Full-Screen File / HTML Runner Modal -->
+<div id="runner-modal" class="modal-backdrop hidden" style="padding:0;">
+  <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#0f172a;">
+    <div style="height:52px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid rgba(255,255,255,0.12); color:#fff;">
+      <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
+        <span class="badge b-gold" id="run-badge">VIEWER</span>
+        <strong id="run-title" style="font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Document</strong>
+      </div>
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <button id="run-log-btn" class="btn btn-xs btn-primary hidden" onclick="openQuickLogScore()">🏆 Log Score</button>
+        <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff; border-color:#334155;" onclick="openRunnerNewTab()">↗ New Tab</button>
+        <button id="run-dl-btn" class="btn btn-xs btn-soft hidden" style="background:#1e293b; color:#fff; border-color:#334155;" onclick="downloadRunnerFile()">⬇ Download</button>
+        <button class="btn btn-xs" style="background:#ef4444; color:#fff;" onclick="closeRunner()">✕ Close</button>
+      </div>
+    </div>
+    <iframe id="runner-iframe" style="flex:1; width:100%; border:none; background:#fff;" title="Viewer"></iframe>
+  </div>
+</div>
+
+<!-- 4. Calculation Vault Add/Edit Modal -->
+<div id="vault-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-hdr"><h3>🧮 Configure Calculation Test Slot</h3><button onclick="closeModal('vault-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+    <form class="modal-body" onsubmit="saveVaultSlot(event)">
+      <div class="grid-2">
+        <div><label class="label">Slot (TEST 01–20)</label><select id="v-slot" class="select"></select></div>
+        <div><label class="label">Test Title *</label><input id="v-title" class="input" required placeholder="e.g., Day 1 - Fast Addition Drill"></div>
+      </div>
+      <div class="pill-row">
+        <button type="button" class="pill active" id="vt-upload" onclick="switchVaultTab('upload')">Upload .html</button>
+        <button type="button" class="pill" id="vt-paste" onclick="switchVaultTab('paste')">Paste HTML</button>
+        <button type="button" class="pill" id="vt-link" onclick="switchVaultTab('link')">Relative / URL Link</button>
+      </div>
+      <div id="vp-upload" style="padding:14px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
+        <input type="file" id="v-file" accept=".html,.htm" class="hidden" onchange="onVaultFileSelected(event)">
+        <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('v-file').click()">📁 Choose .html File</button>
+        <p id="v-file-status" style="font-size:12px; color:var(--text-muted); margin-top:6px;">Stored offline in IndexedDB (NextBankerVaultDB).</p>
+      </div>
+      <div id="vp-paste" class="hidden">
+        <label class="label">Standalone HTML Code</label>
+        <textarea id="v-code" class="textarea" rows="5" style="font-family:monospace; font-size:12px;" placeholder="Paste full <!DOCTYPE html>... test code"></textarea>
+      </div>
+      <div id="vp-link" class="hidden">
+        <label class="label">GitHub Relative Path or URL</label>
+        <input id="v-url" class="input" placeholder="e.g., tests/day1.html or https://...">
+      </div>
+      <div class="grid-3">
+        <div><label class="label">Best Score</label><input id="v-score" class="input" placeholder="e.g., 45/50"></div>
+        <div><label class="label">Best Time</label><input id="v-time" class="input" placeholder="e.g., 04:12"></div>
+        <div><label class="label">Status</label><select id="v-status" class="select"><option>Not Started</option><option>Practiced</option><option>Mastered</option></select></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('vault-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Test Slot</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 5. Add Flashcard Modal -->
+<div id="fc-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-hdr"><h3>🗂️ Add Flashcard</h3><button onclick="closeModal('fc-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+    <form class="modal-body" onsubmit="saveFlashcard(event)">
+      <div><label class="label">Subject</label><select id="fc-m-sub" class="select"></select></div>
+      <div><label class="label">Question (Front) *</label><textarea id="fc-m-q" class="textarea" rows="3" required placeholder="Enter concept, formula, or question..."></textarea></div>
+      <div><label class="label">Answer (Back) *</label><textarea id="fc-m-a" class="textarea" rows="3" required placeholder="Enter crisp answer or shortcut..."></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('fc-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Card</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 6. Add To-Do Project Modal -->
+<div id="proj-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-hdr"><h3>📁 Add Study Project</h3><button onclick="closeModal('proj-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+    <form class="modal-body" onsubmit="saveProject(event)">
+      <div><label class="label">Project Name *</label><input id="proj-name" class="input" required placeholder="e.g., IBPS PO Mains Prep"></div>
+      <div><label class="label">Accent Color</label><input id="proj-color" type="color" value="#10b981" class="input" style="height:42px; padding:4px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('proj-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 7. Log Offline Study Modal -->
+<div id="offline-log-modal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-hdr"><h3>🔥 Log Offline Study Time</h3><button onclick="closeModal('offline-log-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+    <form class="modal-body" onsubmit="saveOfflineStudy(event)">
+      <div><label class="label">Date *</label><input id="off-date" type="date" class="input" required></div>
+      <div><label class="label">Study Duration (Minutes) *</label><input id="off-mins" type="number" min="5" max="960" value="60" class="input" required></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('offline-log-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add to Heatmap</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- 8. Log Full/Sectional Mock Test Modal (with Multi-Screenshot & Gemini Vision Auto-Extract) -->
 <div id="mock-modal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:760px;">
@@ -1030,166 +1266,6 @@
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="btn btn-soft" onclick="closeModal('guidely-modal')">Cancel</button>
         <button type="submit" class="btn btn-primary">Save Guidely Quiz (+25 XP)</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- 2. Distraction-Free Note Reader -->
-<div id="reader-modal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:780px;">
-    <div class="modal-hdr">
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span class="badge b-note" id="rd-sub">Subject</span>
-        <span class="badge b-slate" id="rd-status">Status</span>
-      </div>
-<!-- 14. Full-Screen Zoom Lightbox (with Prev/Next & Zoom Toggle) -->
-<div id="lightbox-modal" class="modal-backdrop hidden" style="flex-direction:column; gap:12px;">
-  <div style="display:flex; align-items:center; justify-content:space-between; width:100%; max-width:92vw; color:#fff;">
-    <span id="lb-counter" style="font-size:13px; font-weight:700;">1 / 1</span>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="lightboxNav(-1)">← Prev</button>
-      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="lightboxNav(1)">Next →</button>
-      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="toggleLightboxZoom()">🔍 Zoom</button>
-      <button class="btn btn-xs" style="background:#ef4444; color:#fff;" onclick="closeModal('lightbox-modal')">✕ Close</button>
-    </div>
-  </div>
-  <div class="lb-img-wrap">
-    <img id="lightbox-img" src="" alt="Screenshot" onclick="toggleLightboxZoom()">
-  </div>
-</div>
-
-<!-- 3. Full-Screen File / HTML Runner Modal -->
-<div id="runner-modal" class="modal-backdrop hidden" style="padding:0;">
-  <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#0f172a;">
-    <div style="height:52px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid rgba(255,255,255,0.12); color:#fff;">
-      <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-        <span class="badge b-gold" id="run-badge">VIEWER</span>
-        <strong id="run-title" style="font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Document</strong>
-      </div>
-      <div style="display:flex; gap:8px; flex-shrink:0;">
-        <button id="run-log-btn" class="btn btn-xs btn-primary hidden" onclick="openQuickLogScore()">🏆 Log Score</button>
-        <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff; border-color:#334155;" onclick="openRunnerNewTab()">↗ New Tab</button>
-        <button id="run-dl-btn" class="btn btn-xs btn-soft hidden" style="background:#1e293b; color:#fff; border-color:#334155;" onclick="downloadRunnerFile()">⬇ Download</button>
-        <button class="btn btn-xs" style="background:#ef4444; color:#fff;" onclick="closeRunner()">✕ Close</button>
-      </div>
-    </div>
-    <iframe id="runner-iframe" style="flex:1; width:100%; border:none; background:#fff;" title="Viewer"></iframe>
-  </div>
-</div>
-
-<!-- 4. Calculation Vault Add/Edit Modal -->
-<div id="vault-modal" class="modal-backdrop hidden">
-  <div class="modal-box">
-    <div class="modal-hdr"><h3>🧮 Configure Calculation Test Slot</h3><button onclick="closeModal('vault-modal')" style="color:#fff; font-size:18px;">✕</button></div>
-    <form class="modal-body" onsubmit="saveVaultSlot(event)">
-      <div class="grid-2">
-        <div><label class="label">Slot (TEST 01–20)</label><select id="v-slot" class="select"></select></div>
-        <div><label class="label">Test Title *</label><input id="v-title" class="input" required placeholder="e.g., Day 1 - Fast Addition Drill"></div>
-      </div>
-      <div class="pill-row">
-        <button type="button" class="pill active" id="vt-upload" onclick="switchVaultTab('upload')">Upload .html</button>
-        <button type="button" class="pill" id="vt-paste" onclick="switchVaultTab('paste')">Paste HTML</button>
-        <button type="button" class="pill" id="vt-link" onclick="switchVaultTab('link')">Relative / URL Link</button>
-      </div>
-      <div id="vp-upload" style="padding:14px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
-        <input type="file" id="v-file" accept=".html,.htm" class="hidden" onchange="onVaultFileSelected(event)">
-        <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('v-file').click()">Choose .html File</button>
-        <p id="v-file-msg" style="font-size:12px; color:var(--text-muted); margin-top:6px;">Stored in IndexedDB</p>
-      </div>
-      <div id="vp-paste" class="hidden"><textarea id="v-code" class="textarea" rows="5" style="font-family:monospace; font-size:12px;" placeholder="Paste <!DOCTYPE html>... code"></textarea></div>
-      <div id="vp-link" class="hidden"><input id="v-url" class="input" placeholder="e.g., tests/day1.html or https://..."></div>
-      <div class="grid-4">
-        <div><label class="label">Target (mins)</label><input id="v-target" type="number" class="input" value="10"></div>
-        <div><label class="label">Best Score</label><input id="v-score" class="input" placeholder="48/50"></div>
-        <div><label class="label">Best Time</label><input id="v-time" class="input" placeholder="2m 10s"></div>
-        <div><label class="label">Status</label><select id="v-status" class="select"><option>Pending</option><option>Practicing</option><option>Mastered</option></select></div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="closeModal('vault-modal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Test Slot</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- 5. Flashcard Modal -->
-<div id="fc-modal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:520px;">
-    <div class="modal-hdr"><h3>Add Flashcard</h3><button onclick="closeModal('fc-modal')" style="color:#fff; font-size:18px;">✕</button></div>
-    <form class="modal-body" onsubmit="saveFlashcard(event)">
-      <div><label class="label">Subject</label><select id="fc-m-sub" class="select"></select></div>
-      <div><label class="label">Question (Front) *</label><textarea id="fc-m-q" class="textarea" rows="3" required></textarea></div>
-      <div><label class="label">Answer (Back) *</label><textarea id="fc-m-a" class="textarea" rows="3" required></textarea></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="closeModal('fc-modal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Card</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- 6. Add Project Modal -->
-<div id="proj-modal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:400px;">
-    <div class="modal-hdr"><h3>New Study Project</h3><button onclick="closeModal('proj-modal')" style="color:#fff; font-size:18px;">✕</button></div>
-    <form class="modal-body" onsubmit="saveProject(event)">
-      <div><label class="label">Project Name *</label><input id="proj-name" class="input" required placeholder="e.g., SBI PO 2027"></div>
-      <div><label class="label">Color</label><input id="proj-color" type="color" value="#10b981" style="width:48px; height:36px; border:none; background:none;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="closeModal('proj-modal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Create</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- 7. Log Offline Study Time Modal -->
-<div id="offline-log-modal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:420px;">
-    <div class="modal-hdr"><h3>Log Offline Study Time</h3><button onclick="closeModal('offline-log-modal')" style="color:#fff; font-size:18px;">✕</button></div>
-    <form class="modal-body" onsubmit="saveOfflineStudy(event)">
-      <div><label class="label">Date</label><input id="off-date" type="date" class="input" required></div>
-      <div><label class="label">Study Minutes *</label><input id="off-mins" type="number" min="5" max="720" value="60" class="input" required></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="closeModal('offline-log-modal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Log Minutes (+XP)</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- 8. Log Mock Test Modal -->
-<div id="mock-modal" class="modal-backdrop hidden">
-  <div class="modal-box">
-    <div class="modal-hdr"><h3>📊 Log Mock Test</h3><button onclick="closeModal('mock-modal')" style="color:#fff; font-size:18px;">✕</button></div>
-    <form class="modal-body" onsubmit="saveMockTest(event)">
-      <div class="grid-2">
-        <div><label class="label">Exam Name *</label><input id="mk-name" class="input" required placeholder="e.g., IBPS RRB PO Prelims Mock 4"></div>
-        <div><label class="label">Platform</label><select id="mk-plat" class="select"><option>SmartKeeda</option><option>Oliveboard</option><option>Guidely</option><option>Adda247</option><option>Testbook</option><option>Other</option></select></div>
-      </div>
-      <div class="grid-3">
-        <div><label class="label">Date</label><input id="mk-date" type="date" class="input" required></div>
-        <div><label class="label">Stage</label><select id="mk-stage" class="select"><option>Prelims</option><option>Mains</option></select></div>
-        <div><label class="label">Max Marks *</label><input id="mk-max" type="number" step="0.25" value="100" class="input" required></div>
-      </div>
-      <div class="grid-3">
-        <div><label class="label">Total Score *</label><input id="mk-score" type="number" step="0.25" class="input" required placeholder="68.5"></div>
-        <div><label class="label">Percentile % *</label><input id="mk-perc" type="number" step="0.1" max="100" class="input" required placeholder="91.4"></div>
-        <div><label class="label">Accuracy % *</label><input id="mk-acc" type="number" step="0.1" max="100" class="input" required placeholder="89.0"></div>
-      </div>
-      <div style="font-size:12px; font-weight:700; color:var(--text-muted);">Optional Section-Wise Scores</div>
-      <div class="grid-3">
-        <input id="mk-s-quant" type="number" step="0.25" class="input" placeholder="Quant">
-        <input id="mk-s-reas" type="number" step="0.25" class="input" placeholder="Reasoning">
-        <input id="mk-s-eng" type="number" step="0.25" class="input" placeholder="English">
-        <input id="mk-s-hin" type="number" step="0.25" class="input" placeholder="Hindi">
-        <input id="mk-s-ga" type="number" step="0.25" class="input" placeholder="GA / Banking">
-        <input id="mk-s-comp" type="number" step="0.25" class="input" placeholder="Computer">
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="closeModal('mock-modal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Mock (+30 XP)</button>
       </div>
     </form>
   </div>
@@ -1321,20 +1397,31 @@
         <label class="label">Full JSON Backup &amp; Restore</label>
         <div class="grid-2">
           <button class="btn btn-primary" onclick="exportFullBackup()">⬇ Export JSON Backup</button>
-          <label class="btn btn-soft" style="cursor:pointer;">⬆ Import JSON Backup<input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)"></label>
+          <label class="btn btn-soft" style="cursor:pointer;">⬆ Import JSON Backup<input type="file" accept=".json,application/json" class="hidden" onchange="importFullBackup(event)"></label>
         </div>
       </div>
-      <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12.5px; color:var(--text-muted);">Remove preloaded demo notes &amp; tasks</span>
-        <button class="btn btn-danger btn-sm" onclick="clearDemoData()">Clear Demo Data</button>
+      <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <span style="font-size:12px; color:var(--text-muted);">Remove sample notes, flashcards &amp; tasks.</span>
+        <button class="btn btn-danger btn-sm" onclick="clearDemoData()">🗑️ Clear Demo Data</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 14. Lightbox for Mistake Screenshot -->
-<div id="lightbox-modal" class="modal-backdrop hidden" onclick="closeModal('lightbox-modal')">
-  <img id="lightbox-img" src="" alt="Mistake Screenshot" style="max-width:92vw; max-height:88vh; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+<!-- 14. Full-Screen Zoom Lightbox (with Prev/Next & Zoom Toggle) -->
+<div id="lightbox-modal" class="modal-backdrop hidden" style="flex-direction:column; gap:12px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; width:100%; max-width:92vw; color:#fff;">
+    <span id="lb-counter" style="font-size:13px; font-weight:700;">1 / 1</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="lightboxNav(-1)">← Prev</button>
+      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="lightboxNav(1)">Next →</button>
+      <button class="btn btn-xs btn-soft" style="background:#1e293b; color:#fff;" onclick="toggleLightboxZoom()">🔍 Zoom</button>
+      <button class="btn btn-xs" style="background:#ef4444; color:#fff;" onclick="closeModal('lightbox-modal')">✕ Close</button>
+    </div>
+  </div>
+  <div class="lb-img-wrap">
+    <img id="lightbox-img" src="" alt="Screenshot" onclick="toggleLightboxZoom()">
+  </div>
 </div>
 
 <!-- 15. Custom Confirm Modal (No browser confirm/alert) -->
@@ -1561,6 +1648,7 @@ let state = {
   mockSubTab: 'full', tempMockImgs: [], tempGuidelyImgs: [], tempDoubtImgs: [],
   tempMockBreakdown: [], lbImages: [], lbIndex: 0,
   mistakeFilter: 'due', tempMistakeImg: null,
+  focusMode: 'countdown', focusLabel: 'Pomodoro', focusTaskId: null,
   focusTotalSec: 1500, focusRemSec: 1500, focusElapsedSec: 0,
   focusRunning: false, focusStartStr: null,
   // Gemini
@@ -1609,111 +1697,128 @@ function addXP(pts, reason) {
 }
 function updateRankUI() {
   const { cur, next, pct } = getRankInfo(state.xp);
-  document.getElementById('hdr-rank-name').textContent = cur.name;
-  document.getElementById('hdr-xp').textContent = `${state.xp} XP`;
-  document.getElementById('rank-title').textContent = cur.name;
-  document.getElementById('rank-xp-big').textContent = `${state.xp} XP`;
-  document.getElementById('rank-pbar').style.width = `${pct}%`;
-  document.getElementById('rank-next-text').textContent = next
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('hdr-rank-name', cur.name);
+  setText('hdr-xp', `${state.xp} XP`);
+  setText('rank-title', cur.name);
+  setText('rank-xp-big', `${state.xp} XP`);
+  const pbar = document.getElementById('rank-pbar');
+  if (pbar) pbar.style.width = `${pct}%`;
+  setText('rank-next-text', next
     ? `${next.min - state.xp} XP needed to reach ${next.name}`
-    : 'Maximum Banking Rank Achieved! 🏆';
-  document.getElementById('rank-ladder').innerHTML = RANKS.map(r =>
-    `<span class="badge ${state.xp >= r.min ? 'b-note' : 'b-slate'}">${state.xp >= r.min ? '✓ ' : ''}${r.name} (${r.min})</span>`
-  ).join('');
+    : 'Maximum Banking Rank Achieved! 🏆');
+  const ladder = document.getElementById('rank-ladder');
+  if (ladder) {
+    ladder.innerHTML = RANKS.map(r =>
+      `<span class="badge ${state.xp >= r.min ? 'b-note' : 'b-slate'}">${state.xp >= r.min ? '✓ ' : ''}${r.name} (${r.min})</span>`
+    ).join('');
+  }
 }
 
 /* ==================== NAVIGATION ==================== */
-function switchView(v) {
-  state.view = v;
-  ['library', 'vault', 'flashcards', 'todo', 'growth'].forEach(id => {
-    document.getElementById(`view-${id}`).classList.toggle('hidden', id !== v);
+function switchView(view) {
+  state.view = view;
+  ['library', 'vault', 'flashcards', 'todo', 'growth'].forEach(v => {
+    const el = document.getElementById(`view-${v}`);
+    if (el) el.classList.toggle('hidden', v !== view);
   });
-  document.querySelectorAll('[data-view]').forEach(btn => {
-    const isAct = btn.dataset.view === v;
-    btn.classList.remove('active', 'todo-active');
-    if (isAct) btn.classList.add(v === 'todo' ? 'todo-active' : 'active');
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
+    const isAct = b.dataset.view === view;
+    b.classList.toggle('active', isAct && view !== 'todo');
+    b.classList.toggle('todo-active', isAct && view === 'todo');
   });
-  if (v === 'library') renderLibrary();
-  if (v === 'vault') renderVault();
-  if (v === 'flashcards') filterFlashcards();
-  if (v === 'todo') renderTodo();
-  if (v === 'growth') renderGrowthHub();
+  if (view === 'library') renderLibrary();
+  if (view === 'vault') renderVault();
+  if (view === 'flashcards') filterFlashcards();
+  if (view === 'todo') renderTodo();
+  if (view === 'growth') renderGrowthHub();
 }
 
-function switchGrowthTab(t) {
-  state.growthTab = t;
+function switchGrowthTab(tab) {
+  state.growthTab = tab;
   ['heatmap', 'mocks', 'mistakes', 'exams'].forEach(k => {
-    document.getElementById(`gtab-${k}`).classList.toggle('hidden', k !== t);
+    const el = document.getElementById(`gtab-${k}`);
+    if (el) el.classList.toggle('hidden', k !== tab);
   });
-  document.querySelectorAll('[data-gtab]').forEach(b => b.classList.toggle('active', b.dataset.gtab === t));
+  document.querySelectorAll('#growth-tabs [data-gtab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.gtab === tab);
+  });
   renderGrowthHub();
 }
 
 /* ==================== 1. STUDY LIBRARY ==================== */
 function renderSubjectPills() {
-  document.getElementById('lib-subject-pills').innerHTML = SUBJECTS.map(s =>
-    `<button class="pill ${state.libSubject === s ? 'active' : ''}" onclick="setLibSubject('${s.replace(/'/g,"\\'")}')">${s}</button>`
+  const box = document.getElementById('lib-subject-pills');
+  if (!box) return;
+  box.innerHTML = SUBJECTS.map(s =>
+    `<button class="pill ${state.libSubject === s ? 'active' : ''}" onclick="state.libSubject='${s.replace(/'/g,"\\'")}'; renderSubjectPills(); renderLibrary();">${esc(s)}</button>`
   ).join('');
 }
-function setLibSubject(s) { state.libSubject = s; renderSubjectPills(); renderLibrary(); }
+
 function toggleBookmarkFilter() {
   state.libStarred = !state.libStarred;
-  document.getElementById('lib-bookmark-btn').textContent = state.libStarred ? '★ Starred' : '☆ Starred';
+  const btn = document.getElementById('lib-bookmark-btn');
+  if (btn) {
+    btn.textContent = state.libStarred ? '★ Starred' : '☆ Starred';
+    btn.classList.toggle('btn-primary', state.libStarred);
+    btn.classList.toggle('btn-soft', !state.libStarred);
+  }
   renderLibrary();
 }
 
-function renderLibrary() {
-  const q = (document.getElementById('lib-search').value || '').toLowerCase().trim();
-  const st = document.getElementById('lib-status').value;
-  const list = state.materials.filter(m => {
-    if (state.libSubject !== 'All' && m.subject !== state.libSubject) return false;
-    if (st !== 'All' && m.status !== st) return false;
-    if (state.libStarred && !m.bookmarked) return false;
-    if (q && !(m.title.toLowerCase().includes(q) || (m.content||'').toLowerCase().includes(q) || (m.tags||[]).some(t=>t.toLowerCase().includes(q)))) return false;
-    return true;
-  });
+function formatNoteHTML(raw) {
+  return esc(raw || '')
+    .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/==(.+?)==/g, '<mark>$1</mark>');
+}
 
+function renderLibrary() {
+  const q = (document.getElementById('lib-search')?.value || '').toLowerCase().trim();
+  const st = document.getElementById('lib-status')?.value || 'All';
+  const list = state.materials.filter(m =>
+    (state.libSubject === 'All' || m.subject === state.libSubject) &&
+    (st === 'All' || m.status === st) &&
+    (!state.libStarred || m.bookmarked) &&
+    (!q || m.title.toLowerCase().includes(q) || (m.content || '').toLowerCase().includes(q) || (m.tags || []).some(t => t.toLowerCase().includes(q)))
+  );
   const grid = document.getElementById('lib-grid');
-  document.getElementById('lib-empty').classList.toggle('hidden', list.length > 0);
+  const empty = document.getElementById('lib-empty');
+  if (!grid || !empty) return;
+  empty.classList.toggle('hidden', list.length > 0);
   if (!list.length) { grid.innerHTML = ''; return; }
 
-  const tBadge = { note:'<span class="badge b-note">NOTE</span>', pdf:'<span class="badge b-pdf">PDF</span>', html:'<span class="badge b-html">HTML</span>', link:'<span class="badge b-link">LINK</span>' };
   grid.innerHTML = list.map(m => {
-    const preview = m.type === 'note' ? (m.content||'').replace(/###\s+|\*\*|==/g,'').slice(0,130)
-      : m.type === 'pdf' ? `Offline PDF: ${m.fileName || 'Document.pdf'}`
-      : m.type === 'html' ? `HTML Resource: ${m.fileName || 'Standalone Page'}`
-      : (m.content || m.url || '');
-
-    const openBtn = m.type === 'note' ? `<button class="btn btn-xs btn-primary" onclick="openReader('${m.id}')">Read</button>`
-      : m.type === 'pdf' ? `<button class="btn btn-xs" style="background:#ef4444;color:#fff;" onclick="openMaterialFile('${m.id}')">Open PDF</button>`
-      : m.type === 'html' ? `<button class="btn btn-xs" style="background:#6366f1;color:#fff;" onclick="openMaterialFile('${m.id}')">Run HTML</button>`
-      : `<a class="btn btn-xs" style="background:#0ea5e9;color:#fff;text-decoration:none;" href="${esc(m.url)}" target="_blank" rel="noopener">Open Link ↗</a>`;
-
+    const typeBadge = m.type === 'pdf' ? 'b-pdf' : (m.type === 'html' ? 'b-html' : (m.type === 'link' ? 'b-link' : 'b-note'));
+    const typeLbl = m.type === 'pdf' ? '📕 PDF' : (m.type === 'html' ? '💻 HTML' : (m.type === 'link' ? '🔗 LINK' : '📝 NOTE'));
+    const preview = m.type === 'note'
+      ? esc((m.content || '').replace(/[#*=]/g, '').slice(0, 125)) + ((m.content || '').length > 125 ? '...' : '')
+      : (m.type === 'link' ? esc(m.desc || m.url || '') : esc(m.fileName || 'Stored offline in IndexedDB'));
     return `
     <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px;">
-          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-            ${tBadge[m.type] || tBadge.note}
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <span class="badge ${typeBadge}">${typeLbl}</span>
             <span class="badge b-slate">${esc(m.subject)}</span>
           </div>
-          <div style="display:flex; gap:5px; align-items:center;">
-            <button class="badge b-slate" onclick="cycleMatStatus('${m.id}')" title="Click to change status">${esc(m.status)}</button>
-            <button onclick="toggleMatStar('${m.id}')" style="font-size:15px; color:${m.bookmarked ? '#f59e0b' : '#94a3b8'};">${m.bookmarked ? '★' : '☆'}</button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="badge b-gold" onclick="cycleStatus('${m.id}')" title="Click to change status">${esc(m.status)}</button>
+            <button onclick="toggleStar('${m.id}')" style="font-size:16px; color:${m.bookmarked ? '#f59e0b' : 'var(--text-muted)'};">${m.bookmarked ? '★' : '☆'}</button>
           </div>
         </div>
-        <h3 style="font-size:15.5px; line-height:1.35; margin-bottom:6px;">${esc(m.title)}</h3>
-        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${esc(preview)}${preview.length >= 130 ? '...' : ''}</p>
+        <h3 style="font-size:15.5px; line-height:1.35; cursor:pointer;" onclick="openMaterial('${m.id}')">${esc(m.title)}</h3>
+        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${preview}</p>
+        ${(m.tags || []).length ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">${m.tags.map(t => `<span class="badge b-slate">#${esc(t)}</span>`).join('')}</div>` : ''}
       </div>
-      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-top:1px solid var(--border); padding-top:10px; flex-wrap:wrap;">
         <div style="display:flex; gap:5px;">
-          ${openBtn}
-          <button class="btn btn-xs btn-soft" onclick="openMaterialModal('${m.type}','${m.id}')">✏️</button>
+          <button class="btn btn-xs btn-primary" onclick="openMaterial('${m.id}')">${m.type === 'note' ? 'Read' : (m.type === 'link' ? 'Open' : 'Launch')}</button>
+          ${m.type === 'note' ? `<button class="btn btn-xs btn-soft" onclick="openMaterialModal('note','${m.id}')">✏️</button>` : ''}
           <button class="btn btn-xs btn-danger" onclick="deleteMaterial('${m.id}')">🗑️</button>
         </div>
-        ${m.type === 'note' ? `
-        <div style="display:flex; gap:5px;">
-          <button class="btn btn-xs" style="background:rgba(139,92,246,0.14); color:#8b5cf6;" onclick="openGeminiModal('edit','${m.id}')">✨ Edit</button>
+        ${m.type === 'note' ? `<div style="display:flex; gap:5px;">
+          <button class="btn-ai btn-xs" onclick="openGeminiModal('edit','${m.id}')">✨ Edit</button>
           <button class="btn btn-xs" style="background:rgba(245,158,11,0.16); color:#d97706;" onclick="launchRapidQuiz('${m.id}')">⚡ Quiz</button>
         </div>` : ''}
       </div>
@@ -1721,276 +1826,313 @@ function renderLibrary() {
   }).join('');
 }
 
-function switchMatTab(t) {
-  state.matTab = t;
-  document.querySelectorAll('[data-mt]').forEach(b => b.classList.toggle('active', b.dataset.mt === t));
-  ['note','pdf','html','link'].forEach(k => document.getElementById(`mp-${k}`).classList.toggle('hidden', k !== t));
+function switchMatTab(tab) {
+  state.matTab = tab;
+  ['note', 'pdf', 'html', 'link'].forEach(k => {
+    const p = document.getElementById(`mp-${k}`);
+    if (p) p.classList.toggle('hidden', k !== tab);
+  });
+  document.querySelectorAll('#material-modal [data-mt]').forEach(b => b.classList.toggle('active', b.dataset.mt === tab));
 }
+
 function openMaterialModal(tab = 'note', editId = null) {
   state.tempPdfBlob = null; state.tempPdfName = ''; state.tempMatHtml = ''; state.tempMatHtmlName = '';
   document.getElementById('mat-edit-id').value = editId || '';
-  document.getElementById('mat-title').value = '';
-  document.getElementById('mat-content').value = '';
-  document.getElementById('mat-html-code').value = '';
-  document.getElementById('mat-url').value = '';
-  document.getElementById('mat-link-desc').value = '';
-  document.getElementById('mat-tags').value = '';
+  document.getElementById('mat-modal-title').textContent = editId ? 'Edit Study Material' : 'Add Study Material';
   document.getElementById('mat-pdf-status').textContent = 'Stored offline in IndexedDB (NextBankerVaultDB).';
   document.getElementById('mat-html-status').textContent = 'Or paste HTML below';
+  document.getElementById('mat-pdf-file').value = '';
+  document.getElementById('mat-html-file').value = '';
 
   if (editId) {
     const m = state.materials.find(x => x.id === editId);
     if (m) {
-      document.getElementById('mat-modal-title').textContent = 'Edit Study Material';
-      switchMatTab(m.type);
-      document.getElementById('mat-title').value = m.title;
-      document.getElementById('mat-subject').value = m.subject;
-      document.getElementById('mat-status').value = m.status;
+      switchMatTab(m.type || 'note');
+      document.getElementById('mat-title').value = m.title || '';
+      document.getElementById('mat-subject').value = m.subject || CORE_SUBJECTS[0];
+      document.getElementById('mat-status').value = m.status || 'To Read';
       document.getElementById('mat-tags').value = (m.tags || []).join(', ');
-      if (m.type === 'note') document.getElementById('mat-content').value = m.content || '';
-      if (m.type === 'link') { document.getElementById('mat-url').value = m.url || ''; document.getElementById('mat-link-desc').value = m.content || ''; }
+      document.getElementById('mat-content').value = m.content || '';
+      document.getElementById('mat-url').value = m.url || '';
+      document.getElementById('mat-link-desc').value = m.desc || '';
     }
   } else {
-    document.getElementById('mat-modal-title').textContent = 'Add Study Material';
     switchMatTab(tab);
-    if (state.libSubject !== 'All') document.getElementById('mat-subject').value = state.libSubject;
+    document.getElementById('mat-title').value = '';
+    document.getElementById('mat-subject').value = state.libSubject !== 'All' ? state.libSubject : CORE_SUBJECTS[0];
+    document.getElementById('mat-status').value = 'To Read';
+    document.getElementById('mat-tags').value = '';
+    document.getElementById('mat-content').value = '';
+    document.getElementById('mat-html-code').value = '';
+    document.getElementById('mat-url').value = '';
+    document.getElementById('mat-link-desc').value = '';
   }
   openModal('material-modal');
 }
+
+function fmtNote(type) {
+  const ta = document.getElementById('mat-content');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || 'Text';
+  const map = { heading: `\n### ${sel}\n`, bold: `**${sel}**`, highlight: `==${sel}==`, list: `\n• ${sel}` };
+  ta.setRangeText(map[type] || sel, s, e, 'end');
+  ta.focus();
+}
+
 function onPdfSelected(e) {
   const f = e.target.files[0]; if (!f) return;
   state.tempPdfBlob = f; state.tempPdfName = f.name;
-  document.getElementById('mat-pdf-status').textContent = `Selected: ${f.name} (${(f.size/1048576).toFixed(2)} MB)`;
-  if (!document.getElementById('mat-title').value.trim()) document.getElementById('mat-title').value = f.name.replace(/\.pdf$/i,'');
+  document.getElementById('mat-pdf-status').textContent = `Selected: ${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+  if (!document.getElementById('mat-title').value.trim()) {
+    document.getElementById('mat-title').value = f.name.replace(/\.pdf$/i, '');
+  }
 }
+
 function onMatHtmlSelected(e) {
   const f = e.target.files[0]; if (!f) return;
+  state.tempMatHtmlName = f.name;
   const r = new FileReader();
   r.onload = ev => {
-    state.tempMatHtml = ev.target.result; state.tempMatHtmlName = f.name;
-    document.getElementById('mat-html-status').textContent = `Selected: ${f.name}`;
-    if (!document.getElementById('mat-title').value.trim()) document.getElementById('mat-title').value = f.name.replace(/\.(html|htm)$/i,'');
+    state.tempMatHtml = ev.target.result;
+    document.getElementById('mat-html-code').value = ev.target.result;
+    document.getElementById('mat-html-status').textContent = `Loaded: ${f.name}`;
+    if (!document.getElementById('mat-title').value.trim()) {
+      document.getElementById('mat-title').value = f.name.replace(/\.html?$/i, '');
+    }
   };
   r.readAsText(f);
 }
+
 async function saveMaterial(e) {
   e.preventDefault();
   const editId = document.getElementById('mat-edit-id').value;
-  const ex = editId ? state.materials.find(x => x.id === editId) : null;
   const id = editId || 'mat-' + Date.now();
-  const type = state.matTab;
-  const item = {
-    id, type,
+  const tags = document.getElementById('mat-tags').value.split(',').map(x => x.trim()).filter(Boolean);
+  const base = {
+    id, type: state.matTab,
     title: document.getElementById('mat-title').value.trim(),
     subject: document.getElementById('mat-subject').value,
     status: document.getElementById('mat-status').value,
-    tags: document.getElementById('mat-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
-    bookmarked: ex ? ex.bookmarked : false,
-    content: '', url: '', fileName: ex?.fileName || '', hasFile: ex?.hasFile || false
+    tags, bookmarked: editId ? Boolean(state.materials.find(x => x.id === editId)?.bookmarked) : false
   };
-  if (type === 'note') item.content = document.getElementById('mat-content').value.trim();
-  else if (type === 'pdf') {
+
+  if (state.matTab === 'note') {
+    base.content = document.getElementById('mat-content').value.trim();
+  } else if (state.matTab === 'pdf') {
+    if (!state.tempPdfBlob && !editId) { showToast('Please choose a PDF file first.'); return; }
     if (state.tempPdfBlob) {
-      await dbPut('files', { id, type: 'pdf', blob: state.tempPdfBlob, fileName: state.tempPdfName });
-      item.fileName = state.tempPdfName; item.hasFile = true;
-    } else if (!ex) { showToast('Please select a PDF file.'); return; }
-  } else if (type === 'html') {
-    const code = state.tempMatHtml || document.getElementById('mat-html-code').value.trim();
-    if (code) {
-      const fn = state.tempMatHtmlName || `${item.title}.html`;
-      await dbPut('files', { id, type: 'html', htmlCode: code, fileName: fn });
-      item.fileName = fn; item.hasFile = true;
-    } else if (!ex) { showToast('Upload an HTML file or paste HTML code.'); return; }
-  } else if (type === 'link') {
-    item.url = document.getElementById('mat-url').value.trim();
-    item.content = document.getElementById('mat-link-desc').value.trim();
-    if (!item.url) { showToast('Please enter a valid URL.'); return; }
+      await dbPut('files', { id, mime: 'application/pdf', name: state.tempPdfName, blob: state.tempPdfBlob });
+      base.fileName = state.tempPdfName;
+    }
+  } else if (state.matTab === 'html') {
+    const code = document.getElementById('mat-html-code').value.trim() || state.tempMatHtml;
+    if (!code && !editId) { showToast('Upload an .html file or paste HTML code.'); return; }
+    const name = state.tempMatHtmlName || `${base.title}.html`;
+    await dbPut('files', { id, mime: 'text/html', name, htmlCode: code });
+    base.fileName = name;
+  } else if (state.matTab === 'link') {
+    base.url = document.getElementById('mat-url').value.trim();
+    base.desc = document.getElementById('mat-link-desc').value.trim();
+    if (!base.url) { showToast('Please enter a valid URL.'); return; }
   }
-  if (editId) state.materials = state.materials.map(m => m.id === editId ? item : m);
-  else { state.materials.unshift(item); addXP(10, 'Added Study Material'); }
+
+  if (editId) state.materials = state.materials.map(x => x.id === editId ? base : x);
+  else { state.materials.unshift(base); addXP(10, 'Added Study Material'); }
   persistAll(); closeModal('material-modal'); renderLibrary();
 }
-function fmtNote(kind) {
-  const ta = document.getElementById('mat-content');
-  const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e) || 'text';
-  const map = { bold:`**${sel}**`, list:`\n• ${sel}`, highlight:`==${sel}==`, heading:`\n### ${sel}` };
-  ta.value = ta.value.slice(0, s) + (map[kind] || sel) + ta.value.slice(e);
-  ta.focus();
+
+async function openMaterial(id) {
+  const m = state.materials.find(x => x.id === id); if (!m) return;
+  if (m.type === 'note') {
+    state.readerId = id;
+    document.getElementById('rd-sub').textContent = m.subject;
+    document.getElementById('rd-status').textContent = m.status;
+    document.getElementById('rd-title').textContent = m.title;
+    document.getElementById('rd-tags').innerHTML = (m.tags || []).map(t => `<span class="badge b-slate">#${esc(t)}</span>`).join('');
+    document.getElementById('rd-body').innerHTML = formatNoteHTML(m.content);
+    openModal('reader-modal');
+  } else if (m.type === 'link') {
+    window.open(m.url, '_blank', 'noopener');
+  } else if (m.type === 'pdf') {
+    const rec = await dbGet('files', id);
+    if (!rec?.blob) { showToast('PDF file not found in local IndexedDB.'); return; }
+    const url = URL.createObjectURL(rec.blob);
+    launchRunner(url, m.title, 'PDF READER', rec.name || `${m.title}.pdf`, null, true);
+  } else if (m.type === 'html') {
+    const rec = await dbGet('files', id);
+    if (!rec?.htmlCode) { showToast('HTML file not found in local IndexedDB.'); return; }
+    const url = URL.createObjectURL(new Blob([rec.htmlCode], { type: 'text/html' }));
+    launchRunner(url, m.title, 'HTML VIEWER', rec.name || `${m.title}.html`, null, true);
+  }
 }
-function cycleMatStatus(id) {
+
+function copyReaderText() {
+  const m = state.materials.find(x => x.id === state.readerId); if (!m) return;
+  const ta = document.createElement('textarea');
+  ta.value = `${m.title}\n\n${m.content || ''}`;
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('Note copied to clipboard!'); } catch { showToast('Copy failed.'); }
+  document.body.removeChild(ta);
+}
+
+function toggleStar(id) {
+  const m = state.materials.find(x => x.id === id); if (!m) return;
+  m.bookmarked = !m.bookmarked; persistAll(); renderLibrary();
+}
+
+function cycleStatus(id) {
   const m = state.materials.find(x => x.id === id); if (!m) return;
   const ord = ['To Read', 'Revising', 'Mastered'];
   m.status = ord[(ord.indexOf(m.status) + 1) % ord.length];
   if (m.status === 'Mastered') addXP(15, 'Mastered Material');
   persistAll(); renderLibrary();
 }
-function toggleMatStar(id) {
-  const m = state.materials.find(x => x.id === id); if (!m) return;
-  m.bookmarked = !m.bookmarked; persistAll(); renderLibrary();
-}
+
 function deleteMaterial(id) {
-  confirmAction('Delete Material?', 'This will permanently remove it.', async () => {
-    state.materials = state.materials.filter(m => m.id !== id);
-    await dbDel('files', id).catch(()=>{});
+  confirmAction('Delete Material?', 'This removes the note or stored offline file permanently.', async () => {
+    state.materials = state.materials.filter(x => x.id !== id);
+    await dbDel('files', id).catch(() => {});
     persistAll(); renderLibrary(); showToast('Material deleted');
   });
-}
-function fmtNoteHTML(txt) {
-  return esc(txt).replace(/^###\s+(.*)$/gm, '<h3>$1</h3>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/==(.*?)==/g, '<mark>$1</mark>');
-}
-function openReader(id) {
-  const m = state.materials.find(x => x.id === id); if (!m) return;
-  state.readerId = id;
-  document.getElementById('rd-sub').textContent = m.subject;
-  document.getElementById('rd-status').textContent = m.status;
-  document.getElementById('rd-title').textContent = m.title;
-  document.getElementById('rd-body').innerHTML = fmtNoteHTML(m.content || '');
-  document.getElementById('rd-tags').innerHTML = (m.tags || []).map(t => `<span class="badge b-slate">#${esc(t)}</span>`).join('');
-  openModal('reader-modal');
-}
-function copyReaderText() {
-  const m = state.materials.find(x => x.id === state.readerId); if (!m) return;
-  const ta = document.createElement('textarea'); ta.value = `${m.title}\n\n${m.content}`;
-  document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-  showToast('Note copied to clipboard!');
-}
-async function openMaterialFile(id) {
-  const m = state.materials.find(x => x.id === id); if (!m) return;
-  const rec = await dbGet('files', id);
-  if (!rec) { showToast('File not found in IndexedDB.'); return; }
-  const blob = m.type === 'pdf' ? rec.blob : new Blob([rec.htmlCode], { type: 'text/html' });
-  launchRunner(URL.createObjectURL(blob), m.title, m.type.toUpperCase(), rec.fileName || m.title, null, true);
 }
 
 /* ==================== 2. CALCULATION VAULT (20 SLOTS) ==================== */
 function renderVault() {
-  let added = 0, mastered = 0;
-  for (let i = 1; i <= 20; i++) if (state.vault[i]) { added++; if (state.vault[i].status === 'Mastered') mastered++; }
-  document.getElementById('vault-progress-text').textContent = `${added} / 20 Added • ${mastered} Mastered`;
-  document.getElementById('vault-pbar').style.width = `${(added / 20) * 100}%`;
-
   const grid = document.getElementById('vault-grid');
-  let html = '';
-  for (let slot = 1; slot <= 20; slot++) {
-    const t = state.vault[slot];
-    const lbl = `TEST ${String(slot).padStart(2, '0')}`;
-    if (!t) {
+  if (!grid) return;
+  let added = 0, mastered = 0, html = '';
+  for (let i = 1; i <= 20; i++) {
+    const t = state.vault[i];
+    const lbl = `TEST ${String(i).padStart(2, '0')}`;
+    if (t) {
+      added++;
+      if (t.status === 'Mastered') mastered++;
+      const badgeCls = t.status === 'Mastered' ? 'b-note' : (t.status === 'Practiced' ? 'b-gold' : 'b-slate');
       html += `
-      <div class="card" style="border-style:dashed; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:185px; gap:10px;">
-        <span class="badge b-slate">${lbl}</span>
-        <span style="font-size:12px; color:var(--text-muted);">Empty Slot</span>
-        <button class="btn btn-primary btn-xs" onclick="openVaultModal(${slot})">+ Add Custom HTML</button>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="badge b-html">${lbl}</span>
+            <span class="badge ${badgeCls}">${esc(t.status || 'Not Started')}</span>
+          </div>
+          <h3 style="font-size:14.5px; line-height:1.35;">${esc(t.title)}</h3>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">
+            ${t.bestScore ? `🏆 ${esc(t.bestScore)}` : 'No score logged'} ${t.bestTime ? `• ⏱️ ${esc(t.bestTime)}` : ''}
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
+          <button class="btn btn-xs btn-primary" style="flex:1;" onclick="runVaultSlot(${i})">▶ Launch</button>
+          <button class="btn btn-xs btn-soft" onclick="openVaultModal(${i})">✏️</button>
+          <button class="btn btn-xs btn-danger" onclick="clearVaultSlot(${i})">🗑️</button>
+        </div>
       </div>`;
     } else {
       html += `
-      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; min-height:185px; gap:10px;">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span class="badge b-gold">${lbl}</span>
-            <span class="badge ${t.status === 'Mastered' ? 'b-note' : 'b-slate'}">${esc(t.status)}</span>
-          </div>
-          <h3 style="font-size:14px; line-height:1.35;">${esc(t.title)}</h3>
-          <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">
-            🎯 ${t.targetMins || 10}m • 🏆 ${esc(t.bestScore || '-')} • ⏱ ${esc(t.bestTime || '-')}
-          </div>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
-          <button class="btn btn-primary btn-xs" style="width:100%;" onclick="launchVaultSlot(${slot})">▶ Launch Test</button>
-          <div style="display:flex; justify-content:space-between;">
-            <button class="btn btn-xs btn-soft" onclick="openVaultModal(${slot})">Edit</button>
-            <button class="btn btn-xs btn-danger" onclick="clearVaultSlot(${slot})">Clear</button>
-          </div>
-        </div>
+      <div class="card" style="border-style:dashed; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:142px; text-align:center; opacity:.8;">
+        <span class="badge b-slate">${lbl}</span>
+        <div style="font-size:12px; color:var(--text-muted);">Empty Test Slot</div>
+        <button class="btn btn-xs btn-soft" onclick="openVaultModal(${i})">+ Add HTML Test</button>
       </div>`;
     }
   }
   grid.innerHTML = html;
+  document.getElementById('vault-progress-text').textContent = `${added} / 20 Added • ${mastered} Mastered`;
+  document.getElementById('vault-pbar').style.width = `${Math.round((added / 20) * 100)}%`;
 }
-function switchVaultTab(t) {
-  state.vaultTab = t;
-  ['upload','paste','link'].forEach(k => {
-    document.getElementById(`vt-${k}`).classList.toggle('active', k === t);
-    document.getElementById(`vp-${k}`).classList.toggle('hidden', k !== t);
+
+function switchVaultTab(tab) {
+  state.vaultTab = tab;
+  ['upload', 'paste', 'link'].forEach(k => {
+    document.getElementById(`vt-${k}`).classList.toggle('active', k === tab);
+    document.getElementById(`vp-${k}`).classList.toggle('hidden', k !== tab);
   });
 }
+
 async function openVaultModal(slot = null) {
-  let target = slot;
-  if (!target) { for (let i = 1; i <= 20; i++) if (!state.vault[i]) { target = i; break; } target = target || 1; }
-  document.getElementById('v-slot').innerHTML = Array.from({length:20}, (_,i) => {
-    const n = i + 1;
-    return `<option value="${n}" ${n === Number(target) ? 'selected' : ''}>TEST ${String(n).padStart(2,'0')} ${state.vault[n] ? '(Filled)' : '(Empty)'}</option>`;
-  }).join('');
   state.tempVaultHtml = ''; state.tempVaultName = '';
-  document.getElementById('v-file').value = '';
-  document.getElementById('v-code').value = '';
-  document.getElementById('v-url').value = '';
-  const ex = state.vault[target];
-  if (ex) {
-    document.getElementById('v-title').value = ex.title;
-    document.getElementById('v-target').value = ex.targetMins || 10;
-    document.getElementById('v-score').value = ex.bestScore || '';
-    document.getElementById('v-time').value = ex.bestTime || '';
-    document.getElementById('v-status').value = ex.status || 'Pending';
-    if (ex.mode === 'link') { switchVaultTab('link'); document.getElementById('v-url').value = ex.url || ''; }
-    else {
-      const rec = await dbGet('vaultTests', Number(target));
-      if (rec?.htmlCode) { state.tempVaultHtml = rec.htmlCode; document.getElementById('v-code').value = rec.htmlCode; }
-      switchVaultTab(ex.mode || 'upload');
-    }
-  } else {
-    document.getElementById('v-title').value = '';
-    document.getElementById('v-target').value = 10;
-    document.getElementById('v-score').value = '';
-    document.getElementById('v-time').value = '';
-    document.getElementById('v-status').value = 'Pending';
-    switchVaultTab('upload');
+  const sel = document.getElementById('v-slot');
+  sel.innerHTML = Array.from({ length: 20 }, (_, idx) => {
+    const n = idx + 1;
+    return `<option value="${n}">TEST ${String(n).padStart(2, '0')}${state.vault[n] ? ' — ' + esc(state.vault[n].title) : ' (Empty)'}</option>`;
+  }).join('');
+  let pick = slot;
+  if (!pick) {
+    pick = 1;
+    for (let i = 1; i <= 20; i++) { if (!state.vault[i]) { pick = i; break; } }
   }
+  sel.value = pick;
+  const ex = state.vault[pick];
+  document.getElementById('v-title').value = ex?.title || '';
+  document.getElementById('v-url').value = ex?.url || '';
+  document.getElementById('v-score').value = ex?.bestScore || '';
+  document.getElementById('v-time').value = ex?.bestTime || '';
+  document.getElementById('v-status').value = ex?.status || 'Not Started';
+  document.getElementById('v-file').value = '';
+  document.getElementById('v-file-status').textContent = ex?.source === 'local' ? `Stored: ${ex.fileName || 'custom.html'}` : 'Stored offline in IndexedDB (NextBankerVaultDB).';
+  const rec = ex?.source === 'local' ? await dbGet('vaultTests', Number(pick)).catch(() => null) : null;
+  document.getElementById('v-code').value = rec?.htmlCode || '';
+  switchVaultTab(ex?.source === 'link' ? 'link' : 'upload');
   openModal('vault-modal');
 }
+
 function onVaultFileSelected(e) {
   const f = e.target.files[0]; if (!f) return;
+  state.tempVaultName = f.name;
   const r = new FileReader();
   r.onload = ev => {
-    state.tempVaultHtml = ev.target.result; state.tempVaultName = f.name;
-    document.getElementById('v-file-msg').textContent = `Ready: ${f.name}`;
-    if (!document.getElementById('v-title').value.trim()) document.getElementById('v-title').value = f.name.replace(/\.(html|htm)$/i,'');
+    state.tempVaultHtml = ev.target.result;
+    document.getElementById('v-code').value = ev.target.result;
+    document.getElementById('v-file-status').textContent = `Loaded: ${f.name}`;
+    if (!document.getElementById('v-title').value.trim()) {
+      document.getElementById('v-title').value = f.name.replace(/\.html?$/i, '');
+    }
   };
   r.readAsText(f);
 }
+
 async function saveVaultSlot(e) {
   e.preventDefault();
   const slot = Number(document.getElementById('v-slot').value);
-  const prevStatus = state.vault[slot]?.status;
-  const meta = {
-    slot, title: document.getElementById('v-title').value.trim(),
-    targetMins: Number(document.getElementById('v-target').value) || 10,
+  const title = document.getElementById('v-title').value.trim();
+  const ex = state.vault[slot];
+  let source = state.vaultTab === 'link' ? 'link' : 'local';
+  let url = '';
+  if (source === 'link') {
+    url = document.getElementById('v-url').value.trim();
+    if (!url) { showToast('Enter a relative path or URL.'); return; }
+  } else {
+    const code = document.getElementById('v-code').value.trim() || state.tempVaultHtml;
+    if (code) {
+      await dbPut('vaultTests', { slot, htmlCode: code, fileName: state.tempVaultName || `${title}.html` });
+    } else if (!ex || ex.source !== 'local') {
+      showToast('Upload an .html file or paste HTML code.'); return;
+    }
+  }
+  const status = document.getElementById('v-status').value;
+  state.vault[slot] = {
+    slot, title, source, url,
+    fileName: state.tempVaultName || ex?.fileName || `${title}.html`,
     bestScore: document.getElementById('v-score').value.trim(),
     bestTime: document.getElementById('v-time').value.trim(),
-    status: document.getElementById('v-status').value,
-    mode: state.vaultTab, url: ''
+    status
   };
-  if (state.vaultTab === 'link') {
-    meta.url = document.getElementById('v-url').value.trim();
-    if (!meta.url) { showToast('Please enter a relative path or URL.'); return; }
-  } else {
-    const code = state.vaultTab === 'paste' ? document.getElementById('v-code').value.trim() : state.tempVaultHtml;
-    if (!code) { showToast('Please upload or paste HTML code.'); return; }
-    await dbPut('vaultTests', { slot, htmlCode: code, fileName: state.tempVaultName || `test-${slot}.html` });
-  }
-  state.vault[slot] = meta;
-  if (meta.status === 'Mastered' && prevStatus !== 'Mastered') addXP(40, `Mastered TEST ${slot}`);
-  persistAll(); closeModal('vault-modal'); renderVault(); showToast(`TEST ${String(slot).padStart(2,'0')} saved!`);
+  if (status === 'Mastered' && ex?.status !== 'Mastered') addXP(20, `Mastered TEST ${String(slot).padStart(2, '0')}`);
+  persistAll(); closeModal('vault-modal'); renderVault(); showToast(`TEST ${String(slot).padStart(2, '0')} saved!`);
 }
-async function launchVaultSlot(slot) {
+
+async function runVaultSlot(slot) {
   const t = state.vault[slot]; if (!t) return;
-  if (t.mode === 'link') launchRunner(t.url, t.title, `TEST ${String(slot).padStart(2,'0')}`, `${t.title}.html`, slot, false);
-  else {
+  const badge = `TEST ${String(slot).padStart(2, '0')}`;
+  if (t.source === 'link') {
+    launchRunner(t.url, t.title, badge, '', slot, false);
+  } else {
     const rec = await dbGet('vaultTests', Number(slot));
-    if (!rec?.htmlCode) { showToast('HTML code not found in IndexedDB.'); return; }
+    if (!rec?.htmlCode) { showToast('HTML test not found in IndexedDB.'); return; }
     const url = URL.createObjectURL(new Blob([rec.htmlCode], { type: 'text/html' }));
-    launchRunner(url, t.title, `TEST ${String(slot).padStart(2,'0')}`, rec.fileName || `test-${slot}.html`, slot, true);
+    launchRunner(url, t.title, badge, rec.fileName || `${t.title}.html`, slot, true);
   }
 }
+
 function clearVaultSlot(slot) {
   confirmAction(`Clear TEST ${String(slot).padStart(2,'0')}?`, 'This empties the slot.', async () => {
     state.vault[slot] = null; await dbDel('vaultTests', Number(slot)).catch(()=>{});
@@ -3122,119 +3264,17 @@ async function renderDoubts() {
       </div>
     </div>`).join('');
 }
+
+function openOfflineLogModal() {
+  document.getElementById('off-date').value = todayISO();
+  document.getElementById('off-mins').value = 60;
+  openModal('offline-log-modal');
+}
 function saveOfflineStudy(e) {
   e.preventDefault();
   const d = document.getElementById('off-date').value, m = Number(document.getElementById('off-mins').value) || 0;
   state.heatmap[d] = (state.heatmap[d] || 0) + m;
   persistAll(); closeModal('offline-log-modal'); addXP(Math.round(m / 2), `Logged ${m}m Offline Study`); renderHeatmap();
-}
-
-/* 5B. Mock Test Tracker */
-function setMockFilter(f) {
-  state.mockFilter = f;
-  ['all','pre','mains'].forEach(k => document.getElementById(`mf-${k}`).classList.remove('active'));
-  document.getElementById(f === 'All' ? 'mf-all' : (f === 'Prelims' ? 'mf-pre' : 'mf-mains')).classList.add('active');
-  renderMocks();
-}
-function openMockModal() { document.getElementById('mk-date').value = todayISO(); openModal('mock-modal'); }
-function saveMockTest(e) {
-  e.preventDefault();
-  const score = Number(document.getElementById('mk-score').value);
-  const max = Number(document.getElementById('mk-max').value) || 100;
-  const mock = {
-    id: 'mk-' + Date.now(),
-    name: document.getElementById('mk-name').value.trim(),
-    platform: document.getElementById('mk-plat').value,
-    date: document.getElementById('mk-date').value,
-    stage: document.getElementById('mk-stage').value,
-    score, max, scorePct: Math.round((score / max) * 1000) / 10,
-    percentile: Number(document.getElementById('mk-perc').value) || 0,
-    accuracy: Number(document.getElementById('mk-acc').value) || 0,
-    sections: {
-      Quant: document.getElementById('mk-s-quant').value ? Number(document.getElementById('mk-s-quant').value) : null,
-      Reasoning: document.getElementById('mk-s-reas').value ? Number(document.getElementById('mk-s-reas').value) : null,
-      English: document.getElementById('mk-s-eng').value ? Number(document.getElementById('mk-s-eng').value) : null,
-      Hindi: document.getElementById('mk-s-hin').value ? Number(document.getElementById('mk-s-hin').value) : null,
-      GA: document.getElementById('mk-s-ga').value ? Number(document.getElementById('mk-s-ga').value) : null,
-      Computer: document.getElementById('mk-s-comp').value ? Number(document.getElementById('mk-s-comp').value) : null
-    }
-  };
-  state.mocks.push(mock);
-  persistAll(); closeModal('mock-modal'); addXP(30, 'Logged Mock Test'); renderMocks();
-}
-function deleteMock(id) { state.mocks = state.mocks.filter(m => m.id !== id); persistAll(); renderMocks(); }
-
-function renderMocks() {
-  const list = state.mockFilter === 'All' ? state.mocks : state.mocks.filter(m => m.stage === state.mockFilter);
-  const n = list.length;
-  const avgScore = n ? (list.reduce((s,m)=>s+m.scorePct,0)/n).toFixed(1) : '0.0';
-  const avgPerc = n ? (list.reduce((s,m)=>s+m.percentile,0)/n).toFixed(1) : '0.0';
-  const avgAcc = n ? (list.reduce((s,m)=>s+m.accuracy,0)/n).toFixed(1) : '0.0';
-  const best = n ? Math.max(...list.map(m => m.scorePct)).toFixed(1) + '%' : '-';
-
-  document.getElementById('mock-kpis').innerHTML = `
-    <div class="card"><div style="font-size:12px;color:var(--text-muted);">Mocks Taken</div><div style="font-size:24px;font-weight:800;">${n}</div></div>
-    <div class="card"><div style="font-size:12px;color:var(--text-muted);">Avg Score %</div><div style="font-size:24px;font-weight:800;color:#10b981;">${avgScore}%</div></div>
-    <div class="card"><div style="font-size:12px;color:var(--text-muted);">Avg Percentile</div><div style="font-size:24px;font-weight:800;color:#6366f1;">${avgPerc}%</div></div>
-    <div class="card"><div style="font-size:12px;color:var(--text-muted);">Avg Accuracy / Best</div><div style="font-size:20px;font-weight:800;color:#f59e0b;">${avgAcc}% • ${best}</div></div>`;
-
-  // Custom Inline SVG Trend Chart
-  const chartBox = document.getElementById('mock-svg-chart');
-  const recent = list.slice(-10);
-  if (recent.length < 1) {
-    chartBox.innerHTML = `<div style="padding:36px; text-align:center; color:var(--text-muted); font-size:13px;">Log at least 1 mock test to view your live Score &amp; Percentile trend chart.</div>`;
-  } else {
-    const W = 480, H = 190, P = 28;
-    const xStep = recent.length > 1 ? (W - P * 2) / (recent.length - 1) : 0;
-    const yPos = v => H - P - ((Math.min(100, Math.max(0, v)) / 100) * (H - P * 2));
-    const scorePts = recent.map((m, i) => `${P + i * xStep},${yPos(m.scorePct)}`).join(' ');
-    const percPts = recent.map((m, i) => `${P + i * xStep},${yPos(m.percentile)}`).join(' ');
-    chartBox.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:190px;">
-        <line x1="${P}" y1="${yPos(100)}" x2="${W-P}" y2="${yPos(100)}" stroke="rgba(148,163,184,0.2)"/>
-        <line x1="${P}" y1="${yPos(50)}" x2="${W-P}" y2="${yPos(50)}" stroke="rgba(148,163,184,0.2)" stroke-dasharray="4"/>
-        <line x1="${P}" y1="${yPos(0)}" x2="${W-P}" y2="${yPos(0)}" stroke="rgba(148,163,184,0.3)"/>
-        ${recent.length > 1 ? `<polyline fill="none" stroke="#10b981" stroke-width="3" points="${scorePts}"/>` : ''}
-        ${recent.length > 1 ? `<polyline fill="none" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="5,3" points="${percPts}"/>` : ''}
-        ${recent.map((m, i) => `
-          <circle cx="${P + i * xStep}" cy="${yPos(m.scorePct)}" r="4.5" fill="#10b981"><title>${esc(m.name)}: Score ${m.scorePct}%</title></circle>
-          <circle cx="${P + i * xStep}" cy="${yPos(m.percentile)}" r="4" fill="#6366f1"><title>${esc(m.name)}: Percentile ${m.percentile}%</title></circle>
-          <text x="${P + i * xStep}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#94a3b8">M${i+1}</text>
-        `).join('')}
-      </svg>`;
-  }
-
-  // Section-wise horizontal bars
-  const secs = ['Quant','Reasoning','English','Hindi','GA','Computer'];
-  document.getElementById('mock-section-bars').innerHTML = secs.map(s => {
-    const vals = list.map(m => m.sections?.[s]).filter(v => v !== null && v !== undefined);
-    const avg = vals.length ? (vals.reduce((a,b)=>a+b,0) / vals.length).toFixed(1) : null;
-    const pct = avg !== null ? Math.min(100, Math.round((Number(avg) / 35) * 100)) : 0;
-    return `<div>
-      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:4px;">
-        <span>${s}</span><span>${avg !== null ? avg + ' avg' : 'No data'}</span>
-      </div>
-      <div class="pbar"><div class="pbar-fill" style="width:${pct}%;"></div></div>
-    </div>`;
-  }).join('');
-
-  // History Table
-  document.getElementById('mock-table').innerHTML = list.length ? `
-    <thead><tr style="border-bottom:1px solid var(--border); color:var(--text-muted);">
-      <th style="padding:8px;">Exam</th><th style="padding:8px;">Platform</th><th style="padding:8px;">Date</th>
-      <th style="padding:8px;">Score</th><th style="padding:8px;">%ile</th><th style="padding:8px;">Acc%</th><th style="padding:8px;"></th>
-    </tr></thead>
-    <tbody>${list.slice().reverse().map(m => `
-      <tr style="border-bottom:1px solid var(--border);">
-        <td style="padding:9px 8px; font-weight:700;">${esc(m.name)} <span class="badge b-slate">${m.stage}</span></td>
-        <td style="padding:8px;">${esc(m.platform)}</td>
-        <td style="padding:8px;">${m.date}</td>
-        <td style="padding:8px; font-weight:700; color:#10b981;">${m.score}/${m.max} (${m.scorePct}%)</td>
-        <td style="padding:8px; font-weight:700; color:#6366f1;">${m.percentile}%</td>
-        <td style="padding:8px;">${m.accuracy}%</td>
-        <td style="padding:8px;"><button class="btn btn-xs btn-danger" onclick="deleteMock('${m.id}')">🗑️</button></td>
-      </tr>`).join('')}</tbody>`
-    : `<tr><td style="padding:20px; text-align:center; color:var(--text-muted);">No mock tests logged yet.</td></tr>`;
 }
 
 /* 5C. Mistake Notebook + 1-3-7-21 Spaced Repetition */
@@ -3293,7 +3333,7 @@ function deleteMistake(id) {
 }
 async function openMistakeLightbox(id) {
   const rec = await dbGet('mistakeImgs', id);
-  if (rec?.dataUrl) { document.getElementById('lightbox-img').src = rec.dataUrl; openModal('lightbox-modal'); }
+  if (rec?.dataUrl) openLightboxArray([rec.dataUrl], 0);
 }
 function renderMistakes() {
   const td = todayISO(), weekAgo = addDaysISO(td, -7);
