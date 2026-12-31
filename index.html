@@ -1389,7 +1389,8 @@
       <div>
         <label class="label">Gemini Model</label>
         <select id="set-model" class="select" onchange="saveModelPref()">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Default)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
           <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Fast)</option>
         </select>
       </div>
@@ -1460,8 +1461,10 @@ const LS = {
   xp: 'nb_v4_xp',
   theme: 'nb_v4_theme',
   apiKey: 'nextbanker_gemini_key',
-  model: 'nb_v4_gemini_model'
+  model: 'nb_v5_gemini_model'
 };
+
+const MODEL = 'gemini-4-hydrogen';
 
 const SUBJECTS = [
   'All', 'Quantitative Aptitude', 'Reasoning', 'English', 'Hindi',
@@ -2752,7 +2755,7 @@ function toggleLightboxZoom() { document.getElementById('lightbox-img').classLis
 async function callGeminiVision(systemText, userText, dataUrls) {
   const key = (localStorage.getItem(LS.apiKey) || '').trim();
   if (!key) throw new Error('Missing Gemini API Key. Open ⚙️ Settings to save your free Google AI Studio key.');
-  const model = localStorage.getItem(LS.model) || 'gemini-2.5-flash';
+  const model = localStorage.getItem(LS.model) || MODEL;
   const parts = [{ text: userText }];
   (dataUrls || []).forEach(url => {
     const b64 = url.split(',')[1];
@@ -3444,7 +3447,7 @@ function renderExamsAndSyllabus() {
 async function callGemini(systemText, userText) {
   const key = (localStorage.getItem(LS.apiKey) || '').trim();
   if (!key) throw new Error('Missing Gemini API Key. Open ⚙️ Settings & Backup to save your free Google AI Studio key.');
-  const model = localStorage.getItem(LS.model) || 'gemini-2.5-flash';
+  const model = localStorage.getItem(LS.model) || MODEL;
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: userText }] }], systemInstruction: { parts: [{ text: systemText }] } })
@@ -3582,7 +3585,7 @@ function closeQuizModal() { clearInterval(quizInt); closeModal('quiz-modal'); }
 /* ==================== 7. SETTINGS, BACKUP & UTILITIES ==================== */
 function openSettingsModal() {
   document.getElementById('set-apikey').value = localStorage.getItem(LS.apiKey) || '';
-  document.getElementById('set-model').value = localStorage.getItem(LS.model) || 'gemini-2.5-flash';
+  document.getElementById('set-model').value = localStorage.getItem(LS.model) || MODEL;
   document.getElementById('set-key-msg').textContent = '';
   openModal('settings-modal');
 }
