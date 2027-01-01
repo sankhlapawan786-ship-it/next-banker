@@ -398,6 +398,9 @@
       <button class="rank-pill hide-sm" onclick="switchView('growth'); switchGrowthTab('heatmap')" title="View Rank & XP">
         <span id="hdr-rank-name">Aspirant</span> • <span id="hdr-xp">0 XP</span>
       </button>
+      <button class="btn-icon-hdr" id="aw-sync-pill" onclick="appwriteQuickSync()" title="Appwrite Cloud Sync (Click to sync now)">
+        ☁️ <span class="hide-sm" id="aw-sync-label">Appwrite</span> <span class="status-dot" id="aw-dot"></span>
+      </button>
       <button class="btn-ai" onclick="openGeminiModal('create')">✨ <span class="hide-sm">Gemini AI</span></button>
       <button class="btn-icon-hdr" onclick="openSettingsModal()" title="Settings & Backup">
         ⚙️ <span class="hide-sm">Settings</span> <span class="status-dot" id="api-dot"></span>
@@ -1013,7 +1016,7 @@
       <div id="mp-pdf" class="hidden" style="padding:18px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
         <input type="file" id="mat-pdf-file" accept=".pdf,application/pdf" class="hidden" onchange="onPdfSelected(event)">
         <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('mat-pdf-file').click()">📕 Choose PDF File</button>
-        <p id="mat-pdf-status" style="font-size:12px; color:var(--text-muted); margin-top:8px;">Stored offline in IndexedDB (NextBankerVaultDB).</p>
+        <p id="mat-pdf-status" style="font-size:12px; color:var(--text-muted); margin-top:8px;">Uploaded to Appwrite Storage (Next Banker) + cached offline.</p>
       </div>
 
       <!-- HTML Pane -->
@@ -1100,7 +1103,7 @@
       <div id="vp-upload" style="padding:14px; border:2px dashed var(--border); border-radius:12px; text-align:center;">
         <input type="file" id="v-file" accept=".html,.htm" class="hidden" onchange="onVaultFileSelected(event)">
         <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('v-file').click()">📁 Choose .html File</button>
-        <p id="v-file-status" style="font-size:12px; color:var(--text-muted); margin-top:6px;">Stored offline in IndexedDB (NextBankerVaultDB).</p>
+        <p id="v-file-status" style="font-size:12px; color:var(--text-muted); margin-top:6px;">Uploaded to Appwrite Storage (Next Banker) + cached offline.</p>
       </div>
       <div id="vp-paste" class="hidden">
         <label class="label">Standalone HTML Code</label>
@@ -1374,11 +1377,51 @@
 
 <!-- 13. Settings & Backup Modal -->
 <div id="settings-modal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:560px;">
-    <div class="modal-hdr"><h3>⚙️ Settings &amp; Backup</h3><button onclick="closeModal('settings-modal')" style="color:#fff; font-size:18px;">✕</button></div>
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-hdr"><h3>⚙️ Settings, Appwrite Cloud &amp; Backup</h3><button onclick="closeModal('settings-modal')" style="color:#fff; font-size:18px;">✕</button></div>
     <div class="modal-body">
+      <!-- Appwrite Storage & Database Configuration -->
+      <div style="padding:14px; border-radius:14px; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.28); display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:14px;">☁️ Appwrite Storage &amp; Database (Next Banker)</strong>
+          <span class="badge b-note" id="aw-mode-badge">Auto Sync Active</span>
+        </div>
+        <div class="grid-2">
+          <div><label class="label">API Endpoint</label><input id="aw-endpoint" class="input" placeholder="https://sgp.cloud.appwrite.io/v1"></div>
+          <div><label class="label">Project ID</label><input id="aw-project" class="input" placeholder="6b36a143003de6df9ce3"></div>
+        </div>
+        <div class="grid-3">
+          <div><label class="label">Bucket ID (Next Banker)</label><input id="aw-bucket" class="input" placeholder="6b37bb69001564717d43"></div>
+          <div><label class="label">Database ID (Optional)</label><input id="aw-db-id" class="input" placeholder="next-banker-db"></div>
+          <div><label class="label">Table / Collection ID</label><input id="aw-col-id" class="input" placeholder="study_state"></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="label">Database Sync Engine</label>
+            <select id="aw-db-mode" class="select">
+              <option value="auto">Auto (Appwrite DB → Bucket JSON Fallback)</option>
+              <option value="database">Appwrite Databases / TablesDB Only</option>
+              <option value="bucket">Appwrite Bucket JSON DB (Zero-Setup)</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-muted); cursor:pointer; padding-bottom:9px;">
+              <input type="checkbox" id="aw-enabled" checked>
+              <span>Enable Auto Cloud Sync</span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px;">
+          <button type="button" class="btn btn-primary btn-xs" onclick="saveAppwriteConfig()">💾 Save Config</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="testAppwriteConnection()">🔌 Test Connection</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="appwritePushAllToCloud()">⬆️ Push All Local → Appwrite</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="appwritePullState(false)">⬇️ Pull Cloud → Local</button>
+        </div>
+        <div id="aw-status-msg" style="font-size:11.5px; color:var(--text-muted); line-height:1.45;"></div>
+      </div>
+
       <div style="padding:12px; border-radius:12px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); font-size:12.5px;">
-        Your Gemini API key is saved strictly in <code>localStorage</code> (<code>nextbanker_gemini_key</code>). Zero cloud sync, zero hardcoded keys.
+        Your Gemini API key is saved strictly in <code>localStorage</code> (<code>nextbanker_gemini_key</code>) and excluded from cloud sync for security.
       </div>
       <div>
         <label class="label">Google AI Studio Gemini API Key</label>
@@ -1470,8 +1513,24 @@ const LS = {
   apiKey: 'nextbanker_gemini_key',
   model: 'nb_v5_gemini_model',
   autoFallback: 'nb_v5_gemini_fallback',
-  customModels: 'nb_v5_gemini_custom_models'
+  customModels: 'nb_v5_gemini_custom_models',
+  appwriteCfg: 'nb_v5_appwrite_cfg',
+  updatedAt: 'nb_v5_updated_at'
 };
+
+const APPWRITE_DEFAULTS = {
+  enabled: true,
+  endpoint: 'https://sgp.cloud.appwrite.io/v1',
+  projectId: '6b36a143003de6df9ce3',
+  projectName: 'Next Banker',
+  bucketName: 'Next Banker',
+  bucketId: '6b37bb69001564717d43',
+  databaseId: 'next-banker-db',
+  collectionId: 'study_state',
+  dbMode: 'auto'
+};
+const AW_STATE_DOC_ID = 'main_state';
+const AW_STATE_FILE_ID = 'nb_cloud_state_v1';
 
 const MODEL = 'gemini-4-hydrogen';
 
@@ -1558,30 +1617,443 @@ async function dbAll(store) {
   });
 }
 
-/* ==================== DEFAULT SEED DATA (FIRST VISIT ONLY) ==================== */
+/* ==================== APPWRITE CLOUD STORAGE & DATABASE ENGINE ==================== */
+let awSyncTimer = null;
+let awActiveBackend = 'Checking...';
+
+function getAppwriteCfg() {
+  const saved = loadLS(LS.appwriteCfg, {});
+  return { ...APPWRITE_DEFAULTS, ...(saved || {}) };
+}
+
+function awHeaders(isJson = false) {
+  const cfg = getAppwriteCfg();
+  const h = { 'X-Appwrite-Project': cfg.projectId };
+  if (isJson) h['Content-Type'] = 'application/json';
+  return h;
+}
+
+function toAppwriteId(prefix = 'f') {
+  const rand = Math.random().toString(36).slice(2, 10);
+  const ts = Date.now().toString(36);
+  const cleanPrefix = String(prefix).replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'f';
+  return `${cleanPrefix}_${ts}_${rand}`.slice(0, 36);
+}
+
+function awFileViewUrl(fileId) {
+  const cfg = getAppwriteCfg();
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  return `${ep}/storage/buckets/${encodeURIComponent(cfg.bucketId)}/files/${encodeURIComponent(fileId)}/view?project=${encodeURIComponent(cfg.projectId)}`;
+}
+
+function setAwSyncUI(status, labelText) {
+  const dot = document.getElementById('aw-dot');
+  const lbl = document.getElementById('aw-sync-label');
+  const badge = document.getElementById('aw-mode-badge');
+  if (dot) {
+    dot.classList.toggle('ok', status === 'ok');
+    dot.style.background = status === 'syncing' ? '#f59e0b' : (status === 'ok' ? '#10b981' : '#ef4444');
+  }
+  if (lbl && labelText) lbl.textContent = labelText;
+  if (badge) badge.textContent = awActiveBackend;
+}
+
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+  const bin = atob(parts[1] || '');
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+
+async function awDeleteFile(fileId) {
+  const cfg = getAppwriteCfg();
+  if (!cfg.enabled || !fileId) return;
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  try {
+    await fetch(`${ep}/storage/buckets/${encodeURIComponent(cfg.bucketId)}/files/${encodeURIComponent(fileId)}`, {
+      method: 'DELETE',
+      headers: awHeaders(false)
+    });
+  } catch {}
+}
+
+async function awUploadFile(blobOrFile, fileName, customFileId = null, overwrite = false) {
+  const cfg = getAppwriteCfg();
+  if (!cfg.enabled) throw new Error('Appwrite sync is disabled.');
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  const fileId = customFileId || toAppwriteId('nb');
+  if (overwrite && customFileId) await awDeleteFile(customFileId);
+
+  const fd = new FormData();
+  fd.append('fileId', fileId);
+  const fileObj = (blobOrFile instanceof File)
+    ? blobOrFile
+    : new File([blobOrFile], fileName || `${fileId}.bin`, { type: blobOrFile.type || 'application/octet-stream' });
+  fd.append('file', fileObj);
+
+  const res = await fetch(`${ep}/storage/buckets/${encodeURIComponent(cfg.bucketId)}/files`, {
+    method: 'POST',
+    headers: awHeaders(false),
+    body: fd
+  });
+  if (!res.ok) {
+    let errMsg = `HTTP ${res.status}`;
+    try { const j = await res.json(); if (j?.message) errMsg = j.message; } catch {}
+    throw new Error(`Appwrite Storage: ${errMsg}`);
+  }
+  const data = await res.json();
+  return data.$id || fileId;
+}
+
+async function awFetchFileBlob(fileId) {
+  const cfg = getAppwriteCfg();
+  const res = await fetch(awFileViewUrl(fileId), { headers: awHeaders(false) });
+  if (!res.ok) throw new Error(`Appwrite Storage fetch failed (${res.status})`);
+  return await res.blob();
+}
+
+function buildCloudStatePayload() {
+  return {
+    version: 5,
+    updatedAt: Number(localStorage.getItem(LS.updatedAt) || Date.now()),
+    materials: state.materials,
+    vault: state.vault,
+    flashcards: state.flashcards,
+    tasks: state.tasks,
+    projects: state.projects,
+    focusLogs: state.focusLogs,
+    heatmap: state.heatmap,
+    mocks: state.mocks,
+    guidely: state.guidely,
+    doubts: state.doubts,
+    mistakes: state.mistakes,
+    exams: state.exams,
+    syllabus: state.syllabus,
+    xp: state.xp
+  };
+}
+
+function applyCloudStatePayload(d) {
+  if (!d || typeof d !== 'object') return false;
+  ['materials','vault','flashcards','tasks','projects','focusLogs','heatmap','mocks','guidely','doubts','mistakes','exams','syllabus','xp'].forEach(k => {
+    if (d[k] !== undefined) state[k] = d[k];
+  });
+  persistLocalOnly(d.updatedAt || Date.now());
+  return true;
+}
+
+async function awUpsertDatabaseDoc(payloadObj) {
+  const cfg = getAppwriteCfg();
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  const jsonStr = JSON.stringify(payloadObj);
+  const body = JSON.stringify({ data: { payload: jsonStr, updatedAt: String(payloadObj.updatedAt) } });
+  const baseDocUrl = `${ep}/databases/${encodeURIComponent(cfg.databaseId)}/collections/${encodeURIComponent(cfg.collectionId)}/documents`;
+
+  // Try TablesDB/Databases upsert (PATCH existing first, then POST create if 404)
+  let res = await fetch(`${baseDocUrl}/${AW_STATE_DOC_ID}`, { method: 'PATCH', headers: awHeaders(true), body });
+  if (res.status === 404) {
+    res = await fetch(baseDocUrl, {
+      method: 'POST',
+      headers: awHeaders(true),
+      body: JSON.stringify({ documentId: AW_STATE_DOC_ID, data: { payload: jsonStr, updatedAt: String(payloadObj.updatedAt) } })
+    });
+  }
+  if (!res.ok) {
+    let errMsg = `HTTP ${res.status}`;
+    try { const j = await res.json(); if (j?.message) errMsg = j.message; } catch {}
+    throw new Error(`Appwrite DB: ${errMsg}`);
+  }
+  awActiveBackend = `Appwrite DB (${cfg.databaseId})`;
+  return true;
+}
+
+async function awReadDatabaseDoc() {
+  const cfg = getAppwriteCfg();
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  const url = `${ep}/databases/${encodeURIComponent(cfg.databaseId)}/collections/${encodeURIComponent(cfg.collectionId)}/documents/${AW_STATE_DOC_ID}`;
+  const res = await fetch(url, { headers: awHeaders(false) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Appwrite DB HTTP ${res.status}`);
+  const doc = await res.json();
+  awActiveBackend = `Appwrite DB (${cfg.databaseId})`;
+  return doc?.payload ? JSON.parse(doc.payload) : null;
+}
+
+async function awSaveBucketState(payloadObj) {
+  const blob = new Blob([JSON.stringify(payloadObj)], { type: 'application/json' });
+  await awUploadFile(blob, 'nextbanker-state.json', AW_STATE_FILE_ID, true);
+  awActiveBackend = 'Appwrite Bucket DB';
+  return true;
+}
+
+async function awReadBucketState() {
+  const cfg = getAppwriteCfg();
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  const url = `${ep}/storage/buckets/${encodeURIComponent(cfg.bucketId)}/files/${AW_STATE_FILE_ID}/download?project=${encodeURIComponent(cfg.projectId)}&t=${Date.now()}`;
+  const res = await fetch(url, { headers: awHeaders(false) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Bucket State HTTP ${res.status}`);
+  const txt = await res.text();
+  awActiveBackend = 'Appwrite Bucket DB';
+  return JSON.parse(txt);
+}
+
+async function awPushStateNow(silent = true) {
+  const cfg = getAppwriteCfg();
+  if (!cfg.enabled) { setAwSyncUI('off', 'Offline'); return false; }
+  setAwSyncUI('syncing', 'Syncing...');
+  const payload = buildCloudStatePayload();
+  try {
+    if (cfg.dbMode === 'database') {
+      await awUpsertDatabaseDoc(payload);
+    } else if (cfg.dbMode === 'bucket') {
+      await awSaveBucketState(payload);
+    } else {
+      // Auto mode: try Appwrite Databases if Database+Collection IDs are set; fallback to Bucket JSON DB
+      let savedDb = false;
+      if (cfg.databaseId && cfg.collectionId) {
+        try { await awUpsertDatabaseDoc(payload); savedDb = true; } catch {}
+      }
+      if (!savedDb) await awSaveBucketState(payload);
+    }
+    setAwSyncUI('ok', 'Synced');
+    if (!silent) showToast(`☁️ Synced to ${awActiveBackend}!`);
+    return true;
+  } catch (err) {
+    setAwSyncUI('err', 'Offline');
+    if (!silent) showToast(`Appwrite Sync Error: ${err.message}`);
+    return false;
+  }
+}
+
+function scheduleCloudSync() {
+  const cfg = getAppwriteCfg();
+  if (!cfg.enabled) return;
+  clearTimeout(awSyncTimer);
+  setAwSyncUI('syncing', 'Saving...');
+  awSyncTimer = setTimeout(() => { awPushStateNow(true); }, 1400);
+}
+
+async function appwritePullState(silent = false) {
+  const cfg = getAppwriteCfg();
+  if (!cfg.enabled) { setAwSyncUI('off', 'Offline'); return; }
+  setAwSyncUI('syncing', 'Loading...');
+  try {
+    let cloudData = null;
+    if (cfg.dbMode === 'database') {
+      cloudData = await awReadDatabaseDoc();
+    } else if (cfg.dbMode === 'bucket') {
+      cloudData = await awReadBucketState();
+    } else {
+      if (cfg.databaseId && cfg.collectionId) {
+        try { cloudData = await awReadDatabaseDoc(); } catch {}
+      }
+      if (!cloudData) {
+        try { cloudData = await awReadBucketState(); } catch {}
+      }
+    }
+    const localTs = Number(localStorage.getItem(LS.updatedAt) || 0);
+    if (cloudData && (!silent || (cloudData.updatedAt || 0) > localTs)) {
+      applyCloudStatePayload(cloudData);
+      renderLibrary(); renderVault(); filterFlashcards(); renderTodo(); renderGrowthHub(); updateRankUI(); updateBadges();
+      setAwSyncUI('ok', 'Synced');
+      if (!silent) showToast(`⬇️ Pulled latest data from ${awActiveBackend}!`);
+    } else if (!cloudData) {
+      // First-time seed push to Appwrite
+      const ok = await awPushStateNow(true);
+      if (!silent && ok) showToast('☁️ Initialized cloud database on Appwrite!');
+    } else {
+      setAwSyncUI('ok', 'Synced');
+      if (!silent) showToast('☁️ Already up to date with Appwrite!');
+    }
+  } catch (err) {
+    setAwSyncUI('err', 'Setup');
+    if (!silent) showToast(`Appwrite Pull Error: ${err.message}`);
+  }
+}
+
+async function appwriteQuickSync() {
+  const ok = await awPushStateNow(false);
+  if (!ok) openSettingsModal();
+}
+
+async function appwritePushAllToCloud() {
+  saveAppwriteConfig(true);
+  const msg = document.getElementById('aw-status-msg');
+  if (msg) { msg.textContent = '⏳ Migrating local files, tests, screenshots & database to Appwrite...'; msg.style.color = '#818cf8'; }
+  try {
+    let uploadedFiles = 0;
+    // 1. Migrate Study Library PDFs & HTML files
+    for (const m of state.materials) {
+      if ((m.type === 'pdf' || m.type === 'html') && !m.appwriteFileId) {
+        const rec = await dbGet('files', m.id);
+        if (rec?.blob) {
+          m.appwriteFileId = await awUploadFile(rec.blob, rec.name || `${m.title}.pdf`, toAppwriteId('pdf'));
+          uploadedFiles++;
+        } else if (rec?.htmlCode) {
+          const b = new Blob([rec.htmlCode], { type: 'text/html' });
+          m.appwriteFileId = await awUploadFile(b, rec.name || `${m.title}.html`, toAppwriteId('htm'));
+          uploadedFiles++;
+        }
+      }
+    }
+    // 2. Migrate 20-Slot Calculation Vault HTML Tests
+    for (let i = 1; i <= 20; i++) {
+      const t = state.vault[i];
+      if (t && t.source === 'local' && !t.appwriteFileId) {
+        const rec = await dbGet('vaultTests', i);
+        if (rec?.htmlCode) {
+          const b = new Blob([rec.htmlCode], { type: 'text/html' });
+          t.appwriteFileId = await awUploadFile(b, rec.fileName || `test_${i}.html`, `vault_slot_${String(i).padStart(2,'0')}`, true);
+          uploadedFiles++;
+        }
+      }
+    }
+    // 3. Migrate Screenshots for Mocks, Guidely & Doubts
+    const migrateImgList = async (items) => {
+      for (const item of items) {
+        if (!Array.isArray(item.imgIds)) continue;
+        for (let idx = 0; idx < item.imgIds.length; idx++) {
+          const sid = item.imgIds[idx];
+          if (sid.startsWith('aw_')) continue;
+          const rec = await dbGet('screenshots', sid);
+          if (rec?.dataUrl) {
+            const newId = await awUploadFile(dataUrlToBlob(rec.dataUrl), `${sid}.jpg`, toAppwriteId('aw'));
+            await dbPut('screenshots', { id: newId, dataUrl: rec.dataUrl });
+            item.imgIds[idx] = newId;
+            uploadedFiles++;
+          }
+        }
+      }
+    };
+    await migrateImgList(state.mocks);
+    await migrateImgList(state.guidely);
+    await migrateImgList(state.doubts);
+
+    // 4. Migrate Mistake Screenshots
+    for (const ms of state.mistakes) {
+      if (ms.hasImg && !ms.imgFileId) {
+        const rec = await dbGet('mistakeImgs', ms.id);
+        if (rec?.dataUrl) {
+          ms.imgFileId = await awUploadFile(dataUrlToBlob(rec.dataUrl), `${ms.id}.jpg`, toAppwriteId('aw'));
+          uploadedFiles++;
+        }
+      }
+    }
+
+    persistLocalOnly();
+    const ok = await awPushStateNow(true);
+    if (!ok) throw new Error('Database push failed. Check Bucket/DB permissions in Appwrite Console.');
+    if (msg) { msg.textContent = `✅ Success! Synced full database + ${uploadedFiles} file(s) to Appwrite (${awActiveBackend}).`; msg.style.color = '#10b981'; }
+    showToast(`☁️ Migrated ${uploadedFiles} file(s) & DB to Appwrite!`);
+  } catch (err) {
+    if (msg) { msg.textContent = `❌ ${err.message}`; msg.style.color = '#ef4444'; }
+    showToast(err.message);
+  }
+}
+
+async function testAppwriteConnection() {
+  saveAppwriteConfig(true);
+  const cfg = getAppwriteCfg();
+  const msg = document.getElementById('aw-status-msg');
+  msg.textContent = '🔌 Testing Appwrite Storage & Database connection...'; msg.style.color = '#818cf8';
+  const ep = cfg.endpoint.replace(/\/+$/, '');
+  try {
+    const sRes = await fetch(`${ep}/storage/buckets/${encodeURIComponent(cfg.bucketId)}/files`, { headers: awHeaders(false) });
+    if (!sRes.ok) {
+      let detail = `HTTP ${sRes.status}`;
+      try { const j = await sRes.json(); if (j?.message) detail = j.message; } catch {}
+      throw new Error(`Storage Bucket check failed (${detail}). In Appwrite Console → Storage → Next Banker → Settings → Permissions, grant Role "Any" Create/Read/Update/Delete, and add your domain under Project → Platforms → Web.`);
+    }
+    const sData = await sRes.json();
+    let dbNote = 'Bucket JSON DB ready';
+    if (cfg.databaseId && cfg.collectionId) {
+      const dRes = await fetch(`${ep}/databases/${encodeURIComponent(cfg.databaseId)}/collections/${encodeURIComponent(cfg.collectionId)}/documents`, { headers: awHeaders(false) });
+      dbNote = dRes.ok
+        ? `Appwrite DB "${cfg.databaseId}/${cfg.collectionId}" connected!`
+        : `DB "${cfg.databaseId}" not found (auto-using Bucket JSON DB seamlessly)`;
+    }
+    setAwSyncUI('ok', 'Synced');
+    msg.textContent = `✅ Connected to Appwrite! Bucket "Next Banker" (${sData.total ?? 0} files) • ${dbNote}`;
+    msg.style.color = '#10b981';
+  } catch (err) {
+    setAwSyncUI('err', 'Setup');
+    msg.textContent = `❌ ${err.message}`;
+    msg.style.color = '#ef4444';
+  }
+}
+
+function saveAppwriteConfig(silent = false) {
+  const cfg = {
+    enabled: Boolean(document.getElementById('aw-enabled')?.checked),
+    endpoint: (document.getElementById('aw-endpoint')?.value || APPWRITE_DEFAULTS.endpoint).trim(),
+    projectId: (document.getElementById('aw-project')?.value || APPWRITE_DEFAULTS.projectId).trim(),
+    projectName: APPWRITE_DEFAULTS.projectName,
+    bucketName: APPWRITE_DEFAULTS.bucketName,
+    bucketId: (document.getElementById('aw-bucket')?.value || APPWRITE_DEFAULTS.bucketId).trim(),
+    databaseId: (document.getElementById('aw-db-id')?.value || '').trim(),
+    collectionId: (document.getElementById('aw-col-id')?.value || '').trim(),
+    dbMode: document.getElementById('aw-db-mode')?.value || 'auto'
+  };
+  saveLS(LS.appwriteCfg, cfg);
+  if (!silent) showToast('Appwrite configuration saved!');
+}
+function persistLocalOnly(ts = Date.now()) {
+  saveLS(LS.materials, state.materials);
+  saveLS(LS.vault, state.vault);
+  saveLS(LS.flashcards, state.flashcards);
+  saveLS(LS.tasks, state.tasks);
+  saveLS(LS.projects, state.projects);
+  saveLS(LS.focusLogs, state.focusLogs);
+  saveLS(LS.heatmap, state.heatmap);
+  saveLS(LS.mocks, state.mocks);
+  saveLS(LS.guidely, state.guidely);
+  saveLS(LS.doubts, state.doubts);
+  saveLS(LS.mistakes, state.mistakes);
+  saveLS(LS.exams, state.exams);
+  saveLS(LS.syllabus, state.syllabus);
+  saveLS(LS.xp, state.xp);
+  localStorage.setItem(LS.updatedAt, String(ts));
+}
+
+function persistAll() {
+  persistLocalOnly(Date.now());
+  scheduleCloudSync();
+}
+
 const SEED_MATERIALS = [
   {
-    id: 'demo-m1', type: 'note', subject: 'Reasoning', status: 'Revising', bookmarked: true, tags: ['Prelims', 'High Yield'],
-    title: 'Syllogism Rules: Only a Few & Possibility Cases',
-    content: `### Essential Syllogism Rules\n• **"Only a few A are B"** means BOTH ==Some A are B== AND ==Some A are NOT B==.\n• **"Only A are B"** translates directly to **All B are A** (and B cannot touch anything else).\n• **Possibility Case:** If there is no definite negative restriction between two elements, any possibility is **True**.`
+    id: 'demo-m1', type: 'note', subject: 'Quantitative Aptitude', status: 'Revising', bookmarked: true,
+    tags: ['Prelims', 'High Yield'], title: 'Percentage to Fraction Table & Speed Multipliers',
+    content: '### Essential Fraction Equivalents\n• **1/6** = 16.67% | **1/7** = 14.28% | **1/8** = 12.5%\n• **1/9** = 11.11% | **1/11** = 9.09% | **1/12** = 8.33%\n• **3/8** = ==37.5%== | **5/8** = 62.5% | **7/8** = 87.5%\n\n### Successive Percentage Rule\n• Net change = ==a + b + (ab / 100)==\n• For 20% increase then 20% decrease: Net = **-4% loss**.'
   },
   {
-    id: 'demo-m2', type: 'note', subject: 'Quantitative Aptitude', status: 'Revising', bookmarked: true, tags: ['Speed', 'DI'],
-    title: 'Percentage-to-Fraction Shortcuts for DI & Simplification',
-    content: `### Must-Know Fraction Values\n• **1/6** = ==16.66%== | **1/7** = ==14.28%== | **1/8** = ==12.5%==\n• **1/9** = ==11.11%== | **1/11** = ==9.09%== | **1/12** = ==8.33%==\n• **Successive % Change:** a + b + (a × b) / 100`
+    id: 'demo-m2', type: 'note', subject: 'Reasoning', status: 'To Read', bookmarked: false,
+    tags: ['Syllogism', 'Prelims'], title: 'Syllogism Rules: Only a Few & Possibility Cases',
+    content: '### Core Syllogism Shortcuts\n• **"Only a few A are B"** means BOTH ==Some A are B== AND ==Some A are NOT B==.\n• **"Only A are B"** translates directly to **All B are A** (and B cannot touch any element other than A).\n• **Either-Or Pair:** Both conclusions individually false + same elements + (Some + No) or (Some + Some Not).'
   },
   {
-    id: 'demo-m3', type: 'note', subject: 'Banking & Current Affairs', status: 'Mastered', bookmarked: false, tags: ['RBI', 'Mains'],
-    title: 'RBI Monetary Policy Tools: Repo, CRR & SLR',
-    content: `### Quantitative Policy Tools\n• **Repo Rate:** Rate at which RBI lends short-term funds to banks against government securities.\n• **CRR (Cash Reserve Ratio):** % of NDTL kept with RBI in ==cash only== (earns zero interest).\n• **SLR (Statutory Liquidity Ratio):** % of NDTL banks maintain with themselves in cash, gold, or approved securities.`
+    id: 'demo-m3', type: 'note', subject: 'Banking & Current Affairs', status: 'To Read', bookmarked: true,
+    tags: ['RBI', 'Mains'], title: 'RBI Monetary Policy Tools (Repo, CRR, SLR)',
+    content: '### Quantitative Policy Instruments\n• **Repo Rate:** Rate at which RBI lends short-term funds to banks against government securities.\n• **CRR (Cash Reserve Ratio):** Minimum cash percentage banks must park with RBI (==earns 0% interest==).\n• **SLR (Statutory Liquidity Ratio):** Liquid assets (cash, gold, G-Secs) maintained by banks themselves.'
   }
 ];
 
 const SEED_FLASHCARDS = [
-  { id: 'demo-f1', subject: 'Banking & Current Affairs', q: 'Which commission recommended the establishment of RBI?', a: 'Hilton Young Commission (RBI established April 1, 1935).' },
-  { id: 'demo-f2', subject: 'Quantitative Aptitude', q: 'What are the percentage equivalents of 1/7 and 1/12?', a: '1/7 = 14.28% and 1/12 = 8.33%.' },
-  { id: 'demo-f3', subject: 'Reasoning', q: 'What does "Only a few A are B" strictly imply?', a: 'Both "Some A are B" AND "Some A are NOT B".' },
-  { id: 'demo-f4', subject: 'Computer Knowledge', q: 'Which OSI layer is responsible for routing and logical addressing (IP)?', a: 'Network Layer (Layer 3).' }
+  { id: 'demo-fc1', subject: 'Quantitative Aptitude', q: 'What is the fraction value of 37.5% and 83.33%?', a: '37.5% = 3/8  |  83.33% = 5/6' },
+  { id: 'demo-fc2', subject: 'Banking & Current Affairs', q: 'What is the statutory minimum and maximum limit of CRR?', a: 'No floor or ceiling limit exists since the RBI Amendment Act 2006 (RBI sets it freely).' },
+  { id: 'demo-fc3', subject: 'Reasoning', q: 'What does "Only a few A are B" imply in Syllogism?', a: 'It implies BOTH "Some A are B" AND "Some A are NOT B".' }
 ];
 
 const SEED_SYLLABUS = {
@@ -1679,23 +2151,6 @@ let state = {
   // Gemini
   gemMode: 'create', gemNoteId: null
 };
-
-function persistAll() {
-  saveLS(LS.materials, state.materials);
-  saveLS(LS.vault, state.vault);
-  saveLS(LS.flashcards, state.flashcards);
-  saveLS(LS.tasks, state.tasks);
-  saveLS(LS.projects, state.projects);
-  saveLS(LS.focusLogs, state.focusLogs);
-  saveLS(LS.heatmap, state.heatmap);
-  saveLS(LS.mocks, state.mocks);
-  saveLS(LS.guidely, state.guidely);
-  saveLS(LS.doubts, state.doubts);
-  saveLS(LS.mistakes, state.mistakes);
-  saveLS(LS.exams, state.exams);
-  saveLS(LS.syllabus, state.syllabus);
-  saveLS(LS.xp, state.xp);
-}
 
 /* ==================== XP & BANKING RANK ==================== */
 const RANKS = [
@@ -1948,6 +2403,13 @@ async function saveMaterial(e) {
     if (state.tempPdfBlob) {
       await dbPut('files', { id, mime: 'application/pdf', name: state.tempPdfName, blob: state.tempPdfBlob });
       base.fileName = state.tempPdfName;
+      try {
+        showToast('☁️ Uploading PDF to Appwrite Storage...');
+        base.appwriteFileId = await awUploadFile(state.tempPdfBlob, state.tempPdfName, toAppwriteId('pdf'));
+      } catch (err) { console.warn(err); showToast('Saved locally (Appwrite upload pending)'); }
+    } else if (editId) {
+      const old = state.materials.find(x => x.id === editId);
+      base.fileName = old?.fileName; base.appwriteFileId = old?.appwriteFileId;
     }
   } else if (state.matTab === 'html') {
     const code = document.getElementById('mat-html-code').value.trim() || state.tempMatHtml;
@@ -1955,6 +2417,10 @@ async function saveMaterial(e) {
     const name = state.tempMatHtmlName || `${base.title}.html`;
     await dbPut('files', { id, mime: 'text/html', name, htmlCode: code });
     base.fileName = name;
+    try {
+      const htmlBlob = new Blob([code], { type: 'text/html' });
+      base.appwriteFileId = await awUploadFile(htmlBlob, name, toAppwriteId('htm'));
+    } catch (err) { console.warn(err); }
   } else if (state.matTab === 'link') {
     base.url = document.getElementById('mat-url').value.trim();
     base.desc = document.getElementById('mat-link-desc').value.trim();
@@ -1979,13 +2445,30 @@ async function openMaterial(id) {
   } else if (m.type === 'link') {
     window.open(m.url, '_blank', 'noopener');
   } else if (m.type === 'pdf') {
-    const rec = await dbGet('files', id);
-    if (!rec?.blob) { showToast('PDF file not found in local IndexedDB.'); return; }
+    let rec = await dbGet('files', id);
+    if (!rec?.blob && m.appwriteFileId) {
+      try {
+        showToast('☁️ Downloading PDF from Appwrite Storage...');
+        const blob = await awFetchFileBlob(m.appwriteFileId);
+        rec = { id, mime: 'application/pdf', name: m.fileName || `${m.title}.pdf`, blob };
+        await dbPut('files', rec);
+      } catch (err) { showToast(err.message); return; }
+    }
+    if (!rec?.blob) { showToast('PDF file not found in local cache or Appwrite.'); return; }
     const url = URL.createObjectURL(rec.blob);
     launchRunner(url, m.title, 'PDF READER', rec.name || `${m.title}.pdf`, null, true);
   } else if (m.type === 'html') {
-    const rec = await dbGet('files', id);
-    if (!rec?.htmlCode) { showToast('HTML file not found in local IndexedDB.'); return; }
+    let rec = await dbGet('files', id);
+    if (!rec?.htmlCode && m.appwriteFileId) {
+      try {
+        showToast('☁️ Loading HTML from Appwrite Storage...');
+        const blob = await awFetchFileBlob(m.appwriteFileId);
+        const htmlCode = await blob.text();
+        rec = { id, mime: 'text/html', name: m.fileName || `${m.title}.html`, htmlCode };
+        await dbPut('files', rec);
+      } catch (err) { showToast(err.message); return; }
+    }
+    if (!rec?.htmlCode) { showToast('HTML file not found in local cache or Appwrite.'); return; }
     const url = URL.createObjectURL(new Blob([rec.htmlCode], { type: 'text/html' }));
     launchRunner(url, m.title, 'HTML VIEWER', rec.name || `${m.title}.html`, null, true);
   }
@@ -2014,7 +2497,9 @@ function cycleStatus(id) {
 }
 
 function deleteMaterial(id) {
-  confirmAction('Delete Material?', 'This removes the note or stored offline file permanently.', async () => {
+  confirmAction('Delete Material?', 'This removes the note or stored file from local cache and Appwrite.', async () => {
+    const m = state.materials.find(x => x.id === id);
+    if (m?.appwriteFileId) awDeleteFile(m.appwriteFileId);
     state.materials = state.materials.filter(x => x.id !== id);
     await dbDel('files', id).catch(() => {});
     persistAll(); renderLibrary(); showToast('Material deleted');
@@ -2122,20 +2607,26 @@ async function saveVaultSlot(e) {
   const ex = state.vault[slot];
   let source = state.vaultTab === 'link' ? 'link' : 'local';
   let url = '';
+  let appwriteFileId = ex?.appwriteFileId || '';
   if (source === 'link') {
     url = document.getElementById('v-url').value.trim();
     if (!url) { showToast('Enter a relative path or URL.'); return; }
   } else {
     const code = document.getElementById('v-code').value.trim() || state.tempVaultHtml;
     if (code) {
-      await dbPut('vaultTests', { slot, htmlCode: code, fileName: state.tempVaultName || `${title}.html` });
+      const fname = state.tempVaultName || `${title}.html`;
+      await dbPut('vaultTests', { slot, htmlCode: code, fileName: fname });
+      try {
+        const htmlBlob = new Blob([code], { type: 'text/html' });
+        appwriteFileId = await awUploadFile(htmlBlob, fname, `vault_slot_${String(slot).padStart(2,'0')}`, true);
+      } catch (err) { console.warn(err); }
     } else if (!ex || ex.source !== 'local') {
       showToast('Upload an .html file or paste HTML code.'); return;
     }
   }
   const status = document.getElementById('v-status').value;
   state.vault[slot] = {
-    slot, title, source, url,
+    slot, title, source, url, appwriteFileId,
     fileName: state.tempVaultName || ex?.fileName || `${title}.html`,
     bestScore: document.getElementById('v-score').value.trim(),
     bestTime: document.getElementById('v-time').value.trim(),
@@ -2151,15 +2642,26 @@ async function runVaultSlot(slot) {
   if (t.source === 'link') {
     launchRunner(t.url, t.title, badge, '', slot, false);
   } else {
-    const rec = await dbGet('vaultTests', Number(slot));
-    if (!rec?.htmlCode) { showToast('HTML test not found in IndexedDB.'); return; }
+    let rec = await dbGet('vaultTests', Number(slot));
+    if (!rec?.htmlCode && t.appwriteFileId) {
+      try {
+        showToast('☁️ Loading HTML Test from Appwrite Storage...');
+        const blob = await awFetchFileBlob(t.appwriteFileId);
+        const htmlCode = await blob.text();
+        rec = { slot: Number(slot), htmlCode, fileName: t.fileName || `${t.title}.html` };
+        await dbPut('vaultTests', rec);
+      } catch (err) { showToast(err.message); return; }
+    }
+    if (!rec?.htmlCode) { showToast('HTML test not found in local cache or Appwrite.'); return; }
     const url = URL.createObjectURL(new Blob([rec.htmlCode], { type: 'text/html' }));
     launchRunner(url, t.title, badge, rec.fileName || `${t.title}.html`, slot, true);
   }
 }
 
 function clearVaultSlot(slot) {
-  confirmAction(`Clear TEST ${String(slot).padStart(2,'0')}?`, 'This empties the slot.', async () => {
+  confirmAction(`Clear TEST ${String(slot).padStart(2,'0')}?`, 'This empties the slot from local cache and Appwrite.', async () => {
+    const t = state.vault[slot];
+    if (t?.appwriteFileId) awDeleteFile(t.appwriteFileId);
     state.vault[slot] = null; await dbDel('vaultTests', Number(slot)).catch(()=>{});
     persistAll(); renderVault(); showToast('Slot cleared');
   });
@@ -2718,20 +3220,25 @@ function handleDropImages(e, ctx) {
 }
 async function pasteFromClipboard(ctx) {
   try {
+    if (!navigator.clipboard || !navigator.clipboard.read) {
+      showToast('Press Ctrl+V directly to paste screenshots.');
+      return;
+    }
     const items = await navigator.clipboard.read();
     const files = [];
     for (const item of items) {
       const imgType = item.types.find(t => t.startsWith('image/'));
-      if (imgType) files.push(await item.getType(imgType));
+      if (imgType) {
+        const blob = await item.getType(imgType);
+        files.push(new File([blob], `clip-${Date.now()}.png`, { type: imgType }));
+      }
     }
-    if (files.length) await addImagesToCtx(files, ctx);
-    else showToast('No image found in clipboard. Press Ctrl+V after copying a screenshot.');
+    if (files.length) addImagesToCtx(files, ctx);
+    else showToast('No image found in clipboard. Take a screenshot first.');
   } catch {
-    showToast('Use direct Ctrl+V on your keyboard to paste screenshots.');
+    showToast('Browser blocked clipboard button — press Ctrl+V directly!');
   }
 }
-
-/* Global Ctrl+V Listener for Active Mock Modal / Guidely Modal / Doubt Tab */
 document.addEventListener('paste', (e) => {
   const items = Array.from(e.clipboardData?.items || []);
   const imgFiles = items.filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
@@ -2745,7 +3252,38 @@ document.addEventListener('paste', (e) => {
   }
 });
 
-/* Lightbox Controls */
+/* Lightbox & Cloud Screenshot Helpers */
+async function uploadScreenshotDataUrl(dataUrl, fallbackPrefix = 'ss') {
+  let sid = `${fallbackPrefix}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`;
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    sid = await awUploadFile(blob, `${sid}.jpg`, toAppwriteId('aw'));
+  } catch (err) { console.warn('Screenshot stored locally:', err); }
+  await dbPut('screenshots', { id: sid, dataUrl });
+  return sid;
+}
+
+async function getScreenshotSrc(id) {
+  const rec = await dbGet('screenshots', id);
+  if (rec?.dataUrl) return rec.dataUrl;
+  if (id && id.startsWith('aw_')) return awFileViewUrl(id);
+  return '';
+}
+
+async function getScreenshotDataUrl(id) {
+  const rec = await dbGet('screenshots', id);
+  if (rec?.dataUrl) return rec.dataUrl;
+  if (id && id.startsWith('aw_')) {
+    try {
+      const blob = await awFetchFileBlob(id);
+      const dataUrl = await blobToDataUrl(blob);
+      await dbPut('screenshots', { id, dataUrl });
+      return dataUrl;
+    } catch {}
+  }
+  return '';
+}
+
 function openLightboxArray(urls, startIdx = 0) {
   if (!urls || !urls.length) return;
   state.lbImages = urls; state.lbIndex = startIdx;
@@ -2754,8 +3292,8 @@ function openLightboxArray(urls, startIdx = 0) {
 async function openLightboxFromIds(ids, startIdx = 0) {
   const urls = [];
   for (const id of (ids || [])) {
-    const rec = await dbGet('screenshots', id);
-    if (rec?.dataUrl) urls.push(rec.dataUrl);
+    const src = await getScreenshotSrc(id);
+    if (src) urls.push(src);
   }
   if (urls.length) openLightboxArray(urls, startIdx);
   else showToast('Screenshot not found.');
@@ -2847,9 +3385,7 @@ async function saveMockTest(e) {
   const id = 'mk-' + Date.now();
   const imgIds = [];
   for (let i = 0; i < state.tempMockImgs.length; i++) {
-    const sid = `${id}-img-${i}`;
-    await dbPut('screenshots', { id: sid, dataUrl: state.tempMockImgs[i] });
-    imgIds.push(sid);
+    imgIds.push(await uploadScreenshotDataUrl(state.tempMockImgs[i], `${id}-${i}`));
   }
   const score = Number(document.getElementById('mk-score').value) || 0;
   const max = Number(document.getElementById('mk-max').value) || 100;
@@ -2885,7 +3421,10 @@ async function saveMockTest(e) {
 }
 function deleteMock(id) {
   const m = state.mocks.find(x => x.id === id);
-  (m?.imgIds || []).forEach(sid => dbDel('screenshots', sid).catch(()=>{}));
+  (m?.imgIds || []).forEach(sid => {
+    dbDel('screenshots', sid).catch(()=>{});
+    if (sid.startsWith('aw_')) awDeleteFile(sid);
+  });
   state.mocks = state.mocks.filter(x => x.id !== id);
   persistAll(); renderFullMocks();
 }
@@ -3025,9 +3564,7 @@ async function saveGuidelyQuiz(e) {
   const id = 'gq-' + Date.now();
   const imgIds = [];
   for (let i = 0; i < state.tempGuidelyImgs.length; i++) {
-    const sid = `${id}-img-${i}`;
-    await dbPut('screenshots', { id: sid, dataUrl: state.tempGuidelyImgs[i] });
-    imgIds.push(sid);
+    imgIds.push(await uploadScreenshotDataUrl(state.tempGuidelyImgs[i], `${id}-${i}`));
   }
   const score = Number(document.getElementById('gq-score').value) || 0;
   const max = Number(document.getElementById('gq-max').value) || 40;
@@ -3054,7 +3591,10 @@ async function saveGuidelyQuiz(e) {
 }
 function deleteGuidelyQuiz(id) {
   const q = state.guidely.find(x => x.id === id);
-  (q?.imgIds || []).forEach(sid => dbDel('screenshots', sid).catch(()=>{}));
+  (q?.imgIds || []).forEach(sid => {
+    dbDel('screenshots', sid).catch(()=>{});
+    if (sid.startsWith('aw_')) awDeleteFile(sid);
+  });
   state.guidely = state.guidely.filter(x => x.id !== id);
   persistAll(); renderGuidelyQuizzes();
 }
@@ -3150,7 +3690,7 @@ async function solveDoubtCaptureWithGemini() {
 async function solveSavedDoubtWithGemini(id) {
   const d = state.doubts.find(x => x.id === id); if (!d) return;
   const urls = [];
-  for (const sid of (d.imgIds || [])) { const r = await dbGet('screenshots', sid); if (r?.dataUrl) urls.push(r.dataUrl); }
+  for (const sid of (d.imgIds || [])) { const du = await getScreenshotDataUrl(sid); if (du) urls.push(du); }
   if (!urls.length) { showToast('No screenshot attached to this doubt.'); return; }
   showToast('✨ Solving doubt with Gemini Vision...');
   try {
@@ -3171,9 +3711,7 @@ async function saveDoubt(e) {
   if (state.tempDoubtImgs.length) {
     imgIds = [];
     for (let i = 0; i < state.tempDoubtImgs.length; i++) {
-      const sid = `${id}-img-${i}`;
-      await dbPut('screenshots', { id: sid, dataUrl: state.tempDoubtImgs[i] });
-      imgIds.push(sid);
+      imgIds.push(await uploadScreenshotDataUrl(state.tempDoubtImgs[i], `${id}-${i}`));
     }
   }
   const item = {
@@ -3209,22 +3747,26 @@ function editDoubt(id) {
 }
 function deleteDoubt(id) {
   const d = state.doubts.find(x => x.id === id);
-  (d?.imgIds || []).forEach(sid => dbDel('screenshots', sid).catch(()=>{}));
+  (d?.imgIds || []).forEach(sid => {
+    dbDel('screenshots', sid).catch(()=>{});
+    if (sid.startsWith('aw_')) awDeleteFile(sid);
+  });
   state.doubts = state.doubts.filter(x => x.id !== id);
   persistAll(); renderDoubts(); updateBadges();
 }
 async function sendDoubtToMistake(id) {
   const d = state.doubts.find(x => x.id === id); if (!d) return;
   const mid = 'ms-' + Date.now();
-  let hasImg = false;
+  let hasImg = false, imgFileId = '';
   if (d.imgIds?.length) {
-    const rec = await dbGet('screenshots', d.imgIds[0]);
-    if (rec?.dataUrl) { await dbPut('mistakeImgs', { id: mid, dataUrl: rec.dataUrl }); hasImg = true; }
+    const du = await getScreenshotDataUrl(d.imgIds[0]);
+    if (du) { await dbPut('mistakeImgs', { id: mid, dataUrl: du }); hasImg = true; }
+    if (d.imgIds[0].startsWith('aw_')) { imgFileId = d.imgIds[0]; hasImg = true; }
   }
   state.mistakes.unshift({
     id: mid, subject: d.subject, topic: d.title, type: 'Concept Gap',
     question: `From ${d.source} Doubt Vault`, rule: d.notes || 'Review attached screenshot',
-    hasImg, stage: 0, mastered: false, loggedDate: todayISO(), nextReview: addDaysISO(todayISO(), 1)
+    hasImg, imgFileId, stage: 0, mastered: false, loggedDate: todayISO(), nextReview: addDaysISO(todayISO(), 1)
   });
   persistAll(); updateBadges(); showToast('Sent to Mistake Notebook (+1d Spaced Repetition)!');
 }
@@ -3254,7 +3796,7 @@ async function renderDoubts() {
   }
   const previews = {};
   for (const d of list) {
-    if (d.imgIds?.length) { const r = await dbGet('screenshots', d.imgIds[0]); if (r?.dataUrl) previews[d.id] = r.dataUrl; }
+    if (d.imgIds?.length) { const src = await getScreenshotSrc(d.imgIds[0]); if (src) previews[d.id] = src; }
   }
   grid.innerHTML = list.map(d => `
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
@@ -3318,14 +3860,18 @@ async function saveMistake(e) {
   e.preventDefault();
   const id = 'ms-' + Date.now();
   const hasImg = Boolean(state.tempMistakeImg);
-  if (hasImg) await dbPut('mistakeImgs', { id, dataUrl: state.tempMistakeImg });
+  let imgFileId = '';
+  if (hasImg) {
+    await dbPut('mistakeImgs', { id, dataUrl: state.tempMistakeImg });
+    try { imgFileId = await awUploadFile(dataUrlToBlob(state.tempMistakeImg), `${id}.jpg`, toAppwriteId('aw')); } catch {}
+  }
   state.mistakes.unshift({
     id, subject: document.getElementById('ms-sub').value,
     topic: document.getElementById('ms-topic').value.trim(),
     type: document.getElementById('ms-type').value,
     question: document.getElementById('ms-q').value.trim(),
     rule: document.getElementById('ms-rule').value.trim(),
-    hasImg, stage: 0, mastered: false,
+    hasImg, imgFileId, stage: 0, mastered: false,
     loggedDate: todayISO(), nextReview: addDaysISO(todayISO(), 1)
   });
   persistAll(); closeModal('mistake-modal'); renderMistakes(); showToast('Mistake logged! Next review in +1 day.');
@@ -3343,13 +3889,17 @@ function resetMistake(id) {
   persistAll(); renderMistakes(); showToast('Reset to Day 1');
 }
 function deleteMistake(id) {
+  const m = state.mistakes.find(x => x.id === id);
+  if (m?.imgFileId) awDeleteFile(m.imgFileId);
   state.mistakes = state.mistakes.filter(m => m.id !== id);
   dbDel('mistakeImgs', id).catch(()=>{});
   persistAll(); renderMistakes();
 }
 async function openMistakeLightbox(id) {
   const rec = await dbGet('mistakeImgs', id);
-  if (rec?.dataUrl) openLightboxArray([rec.dataUrl], 0);
+  if (rec?.dataUrl) { openLightboxArray([rec.dataUrl], 0); return; }
+  const m = state.mistakes.find(x => x.id === id);
+  if (m?.imgFileId) openLightboxArray([awFileViewUrl(m.imgFileId)], 0);
 }
 function renderMistakes() {
   const td = todayISO(), weekAgo = addDaysISO(td, -7);
@@ -3644,6 +4194,16 @@ function closeQuizModal() { clearInterval(quizInt); closeModal('quiz-modal'); }
 
 /* ==================== 7. SETTINGS, BACKUP & UTILITIES ==================== */
 function openSettingsModal() {
+  const aw = getAppwriteCfg();
+  document.getElementById('aw-endpoint').value = aw.endpoint;
+  document.getElementById('aw-project').value = aw.projectId;
+  document.getElementById('aw-bucket').value = aw.bucketId;
+  document.getElementById('aw-db-id').value = aw.databaseId || '';
+  document.getElementById('aw-col-id').value = aw.collectionId || '';
+  document.getElementById('aw-db-mode').value = aw.dbMode || 'auto';
+  document.getElementById('aw-enabled').checked = Boolean(aw.enabled);
+  document.getElementById('aw-status-msg').textContent = `Bucket: ${aw.bucketName} (${aw.bucketId}) • Active Engine: ${awActiveBackend}`;
+
   document.getElementById('set-apikey').value = localStorage.getItem(LS.apiKey) || '';
   populateModelSelects();
   const fbEl = document.getElementById('set-autofallback');
@@ -3802,6 +4362,8 @@ setInterval(() => {
   renderTodo();
   updateFocusUI();
   updateBadges();
+  // Auto-sync with Appwrite Cloud on startup
+  appwritePullState(true);
 })();
 </script>
 </body>
